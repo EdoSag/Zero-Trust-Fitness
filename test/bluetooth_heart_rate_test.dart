@@ -73,7 +73,8 @@ class FakeLink implements BleLink {
 
   @override
   Future<Stream<List<int>>> subscribe(
-          String id, String service, String characteristic) async =>
+          String id, String service, String characteristic,
+          {bool indicate = false}) async =>
       _values.stream;
 
   @override

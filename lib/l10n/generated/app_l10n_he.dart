@@ -2633,7 +2633,7 @@ class AppL10nHe extends AppL10n {
   String get devices => 'מכשירים';
 
   @override
-  String get devicesSubtitle => 'חיישני דופק ב-Bluetooth';
+  String get devicesSubtitle => 'חיישני דופק ומשקלים ב-Bluetooth';
 
   @override
   String get devicesIntro =>
@@ -2651,7 +2651,7 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get devicesPrivacyNote =>
-      'באימון GPS החיישן מציג את הדופק בזמן אמת. הממוצע, הגבוה ביותר ונקודות הלב נשמרים עם האימון, מוצפנים כמו כל השאר. רשימת החיישנים נשארת בטלפון הזה.';
+      'באימון GPS החיישן מציג את הדופק בזמן אמת. הממוצע, הגבוה ביותר ונקודות הלב נשמרים עם האימון. משקל מהמשקל נשמר להיום אחרי שמאשרים אותו. הכול מוצפן כמו כל השאר, ורשימת המכשירים נשארת בטלפון הזה.';
 
   @override
   String get devicesBluetoothOff => 'יש להפעיל Bluetooth ולנסות שוב.';
@@ -2704,4 +2704,66 @@ class AppL10nHe extends AppL10n {
   @override
   String get devicesLookingHint =>
       'יש לענוד את הרצועה כדי שתתעורר. בשעון יש להפעיל קודם שידור דופק.';
+
+  @override
+  String get devicesScales => 'משקלים';
+
+  @override
+  String get devicesNoScaleYet =>
+      'עדיין לא נוסף משקל. משקלי Bluetooth סטנדרטיים מתאימים, וגם המשקלים הנפוצים שמגיעים עם אפליקציית OKOK.';
+
+  @override
+  String get devicesAddScale => 'הוספת משקל';
+
+  @override
+  String get devicesTapToWeighIn => 'להקיש כדי להישקל';
+
+  @override
+  String get devicesUnnamedScale => 'משקל';
+
+  @override
+  String get devicesUnnamedDevice => 'מכשיר ללא שם';
+
+  @override
+  String get devicesLookingScales => 'מחפש משקלים';
+
+  @override
+  String get devicesLookingScalesHint =>
+      'יש לעלות על המשקל כדי שיתעורר, ולהישאר עליו רגע.';
+
+  @override
+  String get devicesShowEverything => 'הצגת כל המכשירים הקרובים';
+
+  @override
+  String get devicesShowEverythingHint =>
+      'אם המשקל לא מופיע למעלה, אפשר למצוא אותו כאן ולראות מה הוא משדר.';
+
+  @override
+  String get devicesNotRecognised =>
+      'Fitness עדיין לא יודעת לקרוא את המכשיר הזה. זה מה שהוא משדר. אפשר להעתיק ולשלוח לתמיכה כדי שיתווסף.';
+
+  @override
+  String get devicesCopyDetails => 'העתקה';
+
+  @override
+  String get devicesStepOnScale => 'יש לעלות על המשקל.';
+
+  @override
+  String get devicesWeightSettling => 'לא לזוז…';
+
+  @override
+  String get devicesWeightReady => 'אפשר לשמור להיום, או לעלות שוב.';
+
+  @override
+  String get devicesSaveWeight => 'שמירת המשקל';
+
+  @override
+  String devicesBodyFat(String percent) {
+    return 'שומן גוף $percent';
+  }
+
+  @override
+  String devicesWeightSaved(String weight) {
+    return '$weight נשמר להיום.';
+  }
 }

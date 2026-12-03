@@ -48,12 +48,14 @@ abstract class BleLink {
   /// The services of a connected device (full form, lower case).
   Future<Set<String>> services(String id);
 
-  /// Turns notifications on and gives the values as they arrive.
+  /// Turns notifications on (indications with [indicate]) and gives the
+  /// values as they arrive.
   Future<Stream<List<int>>> subscribe(
     String id,
     String service,
-    String characteristic,
-  );
+    String characteristic, {
+    bool indicate = false,
+  });
 
   Future<List<int>> read(String id, String service, String characteristic);
 }
@@ -140,10 +142,15 @@ class UniversalBleLink implements BleLink {
   Future<Stream<List<int>>> subscribe(
     String id,
     String service,
-    String characteristic,
-  ) async {
+    String characteristic, {
+    bool indicate = false,
+  }) async {
     final values = UniversalBle.characteristicValueStream(id, characteristic);
-    await UniversalBle.subscribeNotifications(id, service, characteristic);
+    if (indicate) {
+      await UniversalBle.subscribeIndications(id, service, characteristic);
+    } else {
+      await UniversalBle.subscribeNotifications(id, service, characteristic);
+    }
     return values;
   }
 
