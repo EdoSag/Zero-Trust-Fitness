@@ -102,11 +102,14 @@ class HeartRateSummary {
 /// [end]. Returns null when the sensor sent nothing in that time.
 ///
 /// Each minute is scored on its average heart rate (one spike doesn't earn
-/// a minute). Minutes the sensor missed are scored at [fallback], the level
-/// the app would have guessed for the activity, but never for more than the
-/// [activeMinutes] the workout actually moved.
+/// a minute). [paused] are the readings taken while the workout was paused:
+/// they count like any other reading. The moving minutes the sensor missed
+/// ([activeMinutes] less the minutes with a reading taken while moving) are
+/// scored at [fallback], the level the app would have guessed for the
+/// activity.
 HeartRateSummary? summarizeHeartRate(
   Iterable<HeartRateSample> samples, {
+  Iterable<HeartRateSample> paused = const [],
   required DateTime start,
   required DateTime end,
   required int activeMinutes,
@@ -121,26 +124,33 @@ HeartRateSummary? summarizeHeartRate(
   var total = 0.0;
   var count = 0;
   var max = 0.0;
-  for (final s in samples) {
-    if (s.time.isBefore(start) || s.time.isAfter(end)) continue;
+  final moving = List<bool>.filled(minutes, false);
+  void take(HeartRateSample s, {required bool active}) {
+    if (s.time.isBefore(start) || s.time.isAfter(end)) return;
     final m = (s.time.difference(start).inSeconds ~/ 60).clamp(0, minutes - 1);
     sums[m] += s.bpm;
     counts[m]++;
     total += s.bpm;
     count++;
     if (s.bpm > max) max = s.bpm;
+    if (active) moving[m] = true;
+  }
+
+  for (final s in samples) {
+    take(s, active: true);
+  }
+  for (final s in paused) {
+    take(s, active: false);
   }
   if (count == 0) return null;
 
   var points = 0;
-  var covered = 0;
   final byMinute = <int>[];
   for (var m = 0; m < minutes; m++) {
     if (counts[m] == 0) {
       byMinute.add(0);
       continue;
     }
-    covered++;
     final avg = sums[m] / counts[m];
     byMinute.add(avg.round());
     points += HeartPointsEngine.heartRateIntensity(
@@ -149,7 +159,8 @@ HeartRateSummary? summarizeHeartRate(
       restingBpm: restingBpm,
     ).points;
   }
-  final missed = (activeMinutes - covered).clamp(0, minutes - covered);
+  final measuredMoving = moving.where((m) => m).length;
+  final missed = (activeMinutes - measuredMoving).clamp(0, minutes);
   points += missed * fallback.points;
 
   return HeartRateSummary(
