@@ -10,6 +10,8 @@ import 'package:zerotrust_fitness/features/maps/tile_cache.dart';
 import 'package:zerotrust_fitness/app/vault_providers.dart';
 import 'package:zerotrust_fitness/core/storage/fitness_vault.dart';
 import 'package:zerotrust_fitness/core/utils/units_formatter.dart';
+import 'package:zerotrust_fitness/features/devices/heart_rate_monitor.dart';
+import 'package:zerotrust_fitness/features/health/domain/heart_points_engine.dart';
 import 'package:zerotrust_fitness/features/health/data/gps_tracking_service.dart';
 import 'package:zerotrust_fitness/features/health/data/workout_feedback.dart';
 import 'package:zerotrust_fitness/pages/journal_page.dart'
@@ -20,10 +22,13 @@ import 'package:zerotrust_fitness/l10n/l10n.dart';
 /// time, distance, pace and splits. Leaving the screen (or the vault
 /// locking) doesn't end the workout; opening it again picks it up.
 class GpsWorkoutPage extends ConsumerStatefulWidget {
-  const GpsWorkoutPage({super.key, this.onSaved});
+  const GpsWorkoutPage({super.key, this.onSaved, this.heartRate});
 
   /// After the workout is saved (Health Connect write-back uses it).
   final Future<void> Function(FitnessVault vault, String id)? onSaved;
+
+  /// The Bluetooth heart rate sensor; defaults to the app-wide one.
+  final HeartRateMonitor? heartRate;
 
   @override
   ConsumerState<GpsWorkoutPage> createState() => _GpsWorkoutPageState();
@@ -33,7 +38,11 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
   static const _autoPauseKey = 'gps_auto_pause';
   static const _activityKey = 'gps_last_activity';
 
+  static const _hrHolder = 'gps_workout';
+
   final GpsTrackingService _service = GpsTrackingService();
+  late final HeartRateMonitor _heartRate =
+      widget.heartRate ?? HeartRateMonitor.instance;
   final MapController _mapController = MapController();
 
   StreamSubscription<GpsTrackingSnapshot>? _sub;
@@ -62,6 +71,9 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
   void initState() {
     super.initState();
     _sub = _service.snapshots.listen(_onSnapshot);
+    // Reach for a remembered heart rate sensor right away, so it is
+    // usually connected by the time Start is pressed.
+    _heartRate.acquire(_hrHolder);
     if (_service.isTracking) {
       _activityType = _service.activityType;
       _autoPause = _service.autoPauseEnabled;
@@ -103,7 +115,9 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
   @override
   void dispose() {
     _sub?.cancel();
-    // Don't stop: only the Stop button ends a workout.
+    // Don't stop: only the Stop button ends a workout. The heart rate
+    // sensor stays connected with it.
+    if (!_service.isTracking) _heartRate.release(_hrHolder);
     super.dispose();
   }
 
@@ -121,6 +135,7 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
         autoPause: _autoPause,
         splitMeters: _unitMeters,
       );
+      _heartRate.beginRecording();
       await VoiceCoach.instance.attach(_service);
       await WorkoutNotification.instance.start(_service);
       HapticFeedback.mediumImpact();
@@ -164,6 +179,12 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
     final result = await _service.stopAndCollect();
     await WorkoutNotification.instance.stop();
     await VoiceCoach.instance.detach();
+    final hr = _heartRate.endRecording(
+      activeMinutes: ((result?.elapsed.inSeconds ?? 0) / 60).round(),
+      fallback: HeartPointsEngine.manualIntensity(
+          _intensityForActivity(_activityType)),
+    );
+    _heartRate.release(_hrHolder);
     if (!mounted) return;
     if (result == null || !save) {
       Navigator.of(context).pop();
@@ -193,6 +214,14 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
           'splits': [for (final s in result.splits) s.toJson()],
         if (result.laps.isNotEmpty)
           'laps': [for (final l in result.laps) l.toJson()],
+        // Measured by a Bluetooth sensor: the Heart Points then come from
+        // the real heart rate, not from a guess by activity.
+        if (hr != null) ...{
+          'avg_hr': hr.average,
+          'max_hr': hr.max,
+          'hr_by_minute': hr.byMinute,
+          'hr_points': hr.heartPoints,
+        },
       });
       await widget.onSaved?.call(vault, id);
       if (mounted) {
@@ -318,6 +347,33 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
                 _imperial ? context.l10n.cuesEveryMile : context.l10n.cuesEveryKm,
                 style: white70),
           ),
+          ValueListenableBuilder<HeartRateState>(
+            valueListenable: _heartRate.state,
+            builder: (context, hr, _) =>
+                hr.status == HeartRateLinkStatus.idle
+                    ? const SizedBox.shrink()
+                    : ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(
+                          hr.connected ? Icons.favorite : Icons.favorite_border,
+                          color: hr.connected ? Colors.redAccent : Colors.white54,
+                        ),
+                        title: Text(
+                          hr.deviceName == null || hr.deviceName!.isEmpty
+                              ? context.l10n.devicesUnnamedSensor
+                              : hr.deviceName!,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        subtitle: Text(
+                          !hr.connected
+                              ? context.l10n.devicesSearching
+                              : hr.bpm == null
+                                  ? context.l10n.devicesConnected
+                                  : ltr(context.l10n.devicesBpm(hr.bpm!)),
+                          style: white70,
+                        ),
+                      ),
+          ),
           const SizedBox(height: 8),
           Text(
             context.l10n.yourRouteStaysEncryptedIn,
@@ -384,6 +440,33 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
                       fontSize: 13,
                     ),
                   ),
+                ValueListenableBuilder<HeartRateState>(
+                  valueListenable: _heartRate.state,
+                  builder: (context, hr, _) => !hr.connected
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.favorite,
+                                  color: Colors.redAccent, size: 20),
+                              const SizedBox(width: 8),
+                              Text(
+                                hr.bpm == null
+                                    ? '--'
+                                    : ltr(context.l10n.devicesBpm(hr.bpm!)),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                ),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
