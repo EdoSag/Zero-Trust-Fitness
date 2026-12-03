@@ -89,6 +89,8 @@ class HeartRateMonitor {
   StreamSubscription<bool>? _connection;
 
   List<HeartRateSample>? _recording;
+  List<HeartRateSample>? _recordingPaused;
+  bool Function()? _recordingActive;
   DateTime? _recordingStart;
 
   bool get isRecording => _recording != null;
@@ -112,10 +114,13 @@ class HeartRateMonitor {
   }
 
   /// Starts keeping readings for a workout. Keeps an earlier recording
-  /// that is still running.
-  void beginRecording() {
+  /// that is still running. [isActive] says whether the workout is moving
+  /// (not paused) right now.
+  void beginRecording({bool Function()? isActive}) {
+    _recordingActive = isActive ?? _recordingActive;
     if (_recording != null) return;
     _recording = [];
+    _recordingPaused = [];
     _recordingStart = _clock();
   }
 
@@ -126,12 +131,16 @@ class HeartRateMonitor {
     IntensityLevel fallback = IntensityLevel.none,
   }) {
     final samples = _recording;
+    final paused = _recordingPaused ?? const <HeartRateSample>[];
     final start = _recordingStart;
     _recording = null;
+    _recordingPaused = null;
+    _recordingActive = null;
     _recordingStart = null;
     if (samples == null || start == null) return null;
     return summarizeHeartRate(
       samples,
+      paused: paused,
       start: start,
       end: _clock(),
       activeMinutes: activeMinutes,
@@ -240,7 +249,14 @@ class HeartRateMonitor {
         onDone: drop,
       );
       await _link.connect(sensor.id);
-      if (!_current(generation)) return false;
+      if (!_current(generation)) {
+        // Let go or forgotten while it was still connecting: the teardown
+        // ran before there was anything to disconnect.
+        try {
+          await _link.disconnect(sensor.id);
+        } catch (_) {}
+        return false;
+      }
       _connectedId = sensor.id;
       final services = await _link.services(sensor.id);
       if (!services.contains(BleUuids.heartRateService)) return false;
@@ -280,8 +296,10 @@ class HeartRateMonitor {
       bpm: reading?.bpm,
       battery: now.battery,
     );
-    if (reading != null) {
-      _recording?.add(HeartRateSample(_clock(), reading.bpm.toDouble()));
+    if (reading != null && _recording != null) {
+      final sample = HeartRateSample(_clock(), reading.bpm.toDouble());
+      (_recordingActive?.call() ?? true ? _recording : _recordingPaused)!
+          .add(sample);
     }
   }
 

@@ -23,6 +23,9 @@ class FakeLink implements BleLink {
   BleReadiness ready = BleReadiness.ready;
   bool reachable = true;
   bool hasBattery = true;
+
+  /// When set, connecting waits for it.
+  Completer<void>? connectGate;
   final connects = <String>[];
   final disconnects = <String>[];
   final asked = <bool>[];
@@ -51,6 +54,7 @@ class FakeLink implements BleLink {
   @override
   Future<void> connect(String id) async {
     connects.add(id);
+    await connectGate?.future;
     if (!reachable) throw StateError('out of range');
     _connection.add(true);
   }
@@ -184,6 +188,20 @@ void main() {
       expect(s.heartPoints, 2 + 3 * 2);
     });
 
+    test('readings while paused do not use up the moving minutes', () {
+      // Four moving minutes with no reading, then six paused at rest.
+      final s = summarizeHeartRate(
+        const [],
+        paused: [for (var m = 4; m < 10; m++) ...minute(m, 90)],
+        start: start,
+        end: start.add(const Duration(minutes: 10)),
+        activeMinutes: 4,
+        fallback: IntensityLevel.vigorous,
+      )!;
+      expect(s.heartPoints, 8);
+      expect(s.average, 90);
+    });
+
     test('nothing recorded gives no summary', () {
       expect(
         summarizeHeartRate(const [],
@@ -291,6 +309,36 @@ void main() {
       await _settle();
       expect(monitor.state.value.status, HeartRateLinkStatus.idle);
       expect(link.disconnects, ['AA:BB']);
+    });
+
+    test('let go while still connecting: disconnected once it connects',
+        () async {
+      await const DeviceStore().add(_strap);
+      link.connectGate = Completer<void>();
+      monitor.acquire('test');
+      await _settle();
+      monitor.release('test');
+      await _settle();
+      expect(link.disconnects, isEmpty);
+      link.connectGate!.complete();
+      await _settle();
+      expect(link.disconnects, ['AA:BB']);
+      expect(monitor.state.value.status, HeartRateLinkStatus.idle);
+    });
+
+    test('readings while the workout is paused are kept apart', () async {
+      await const DeviceStore().add(_strap);
+      monitor.acquire('test');
+      await _settle();
+      var moving = false;
+      monitor.beginRecording(isActive: () => moving);
+      link.send([0x00, 90]); // Paused at the start.
+      await _settle();
+      now = now.add(const Duration(minutes: 1));
+      final s = monitor.endRecording(
+          activeMinutes: 1, fallback: IntensityLevel.vigorous)!;
+      expect(s.average, 90);
+      expect(s.heartPoints, 2); // The moving minute had no reading.
     });
 
     test('forgetting the sensor disconnects it', () async {

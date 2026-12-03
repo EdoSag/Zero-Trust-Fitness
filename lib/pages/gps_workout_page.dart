@@ -135,7 +135,7 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
         autoPause: _autoPause,
         splitMeters: _unitMeters,
       );
-      _heartRate.beginRecording();
+      _heartRate.beginRecording(isActive: () => !_service.isPaused);
       await VoiceCoach.instance.attach(_service);
       await WorkoutNotification.instance.start(_service);
       HapticFeedback.mediumImpact();
