@@ -295,6 +295,34 @@ void main() {
       expect(link.disconnects, ['SC:02']);
     });
 
+    test('body fat that arrives before the weight is kept; newest wins',
+        () async {
+      const scale = SavedDevice(id: 'SC:02', name: 'S', kind: DeviceKind.scale);
+      link.gatt = {
+        ScaleUuids.weightScaleService,
+        ScaleUuids.bodyCompositionService,
+      };
+      final got = <ScaleReading>[];
+      final sub = ScaleReader(link: link).weigh(scale).listen(got.add);
+      await _settle();
+      // Body fat 21.0 % first, with no weight in it: nothing to show yet.
+      link.indicate(
+          ScaleUuids.bodyCompositionMeasurement, [0x00, 0x00, 0xD2, 0x00]);
+      await _settle();
+      expect(got, isEmpty);
+      link.indicate(ScaleUuids.weightMeasurement, [0x00, 0xB0, 0x36]);
+      await _settle();
+      expect(got.last.weightKg, closeTo(70.0, 1e-9));
+      expect(got.last.bodyFatPct, closeTo(21.0, 1e-9));
+      // A later indication with its own weight (71.0 kg) and fat (22.0 %).
+      link.indicate(ScaleUuids.bodyCompositionMeasurement,
+          [0x00, 0x04, 0xDC, 0x00, 0x78, 0x37]);
+      await _settle();
+      expect(got.last.weightKg, closeTo(71.0, 1e-9));
+      expect(got.last.bodyFatPct, closeTo(22.0, 1e-9));
+      await sub.cancel();
+    });
+
     test('a sleeping standard scale is connected once it shows up', () async {
       const scale = SavedDevice(id: 'SC:02', name: 'S', kind: DeviceKind.scale);
       link.gatt = {ScaleUuids.weightScaleService};

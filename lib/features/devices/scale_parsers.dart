@@ -42,14 +42,6 @@ class ScaleReading {
   /// Body impedance, on scales that send it. Kept for a later body fat
   /// estimate; not saved today.
   final double? impedanceOhm;
-
-  ScaleReading merge(ScaleReading other) => ScaleReading(
-        weightKg: weightKg,
-        stable: stable,
-        bodyFatPct: bodyFatPct ?? other.bodyFatPct,
-        bmi: bmi ?? other.bmi,
-        impedanceOhm: impedanceOhm ?? other.impedanceOhm,
-      );
 }
 
 bool _plausibleKg(double kg) => kg >= 2 && kg <= 400;

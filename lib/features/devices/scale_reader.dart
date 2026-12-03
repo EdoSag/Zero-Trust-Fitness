@@ -44,7 +44,20 @@ class ScaleReader {
     var open = true;
     var busy = false;
     var connected = false;
-    ScaleReading? last;
+    // The newest value of each field; a field a later indication leaves
+    // out keeps what an earlier one said.
+    double? weight, fat, bmi, impedance;
+
+    void emit() {
+      final kg = weight;
+      if (kg == null || !open) return; // Wait for the weight.
+      out.add(ScaleReading(
+        weightKg: kg,
+        bodyFatPct: fat,
+        bmi: bmi,
+        impedanceOhm: impedance,
+      ));
+    }
 
     Future<void> session() async {
       if (busy || !open) return;
@@ -63,15 +76,11 @@ class ScaleReader {
           );
           subs.add(values.listen((v) {
             final body = parseBodyComposition(v);
-            if (body == null || !open) return;
-            final extra = ScaleReading(
-              weightKg: body.weightKg ?? last?.weightKg ?? 0,
-              bodyFatPct: body.bodyFatPct,
-              impedanceOhm: body.impedanceOhm,
-            );
-            if (extra.weightKg <= 0) return; // Wait for the weight.
-            last = last == null ? extra : last!.merge(extra);
-            out.add(last!);
+            if (body == null) return;
+            weight = body.weightKg ?? weight;
+            fat = body.bodyFatPct ?? fat;
+            impedance = body.impedanceOhm ?? impedance;
+            emit();
           }));
         }
         if (services.contains(ScaleUuids.weightScaleService)) {
@@ -83,9 +92,10 @@ class ScaleReader {
           );
           subs.add(values.listen((v) {
             final r = parseWeightMeasurement(v);
-            if (r == null || !open) return;
-            last = last == null ? r : r.merge(last!);
-            out.add(last!);
+            if (r == null) return;
+            weight = r.weightKg;
+            bmi = r.bmi ?? bmi;
+            emit();
           }));
         }
       } catch (_) {
