@@ -2657,7 +2657,7 @@ class AppL10nEn extends AppL10n {
   String get devices => 'Devices';
 
   @override
-  String get devicesSubtitle => 'Heart rate sensors over Bluetooth';
+  String get devicesSubtitle => 'Heart rate sensors and scales over Bluetooth';
 
   @override
   String get devicesIntro =>
@@ -2675,7 +2675,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get devicesPrivacyNote =>
-      'During a GPS workout the sensor shows your heart rate live. The average, the highest and your Heart Points are saved with the workout, encrypted like everything else. The list of sensors stays on this phone.';
+      'During a GPS workout the sensor shows your heart rate live. The average, the highest and your Heart Points are saved with the workout. A weight from the scale is saved to today once you confirm it. All of it is encrypted like everything else, and the list of devices stays on this phone.';
 
   @override
   String get devicesBluetoothOff => 'Turn on Bluetooth, then try again.';
@@ -2728,4 +2728,66 @@ class AppL10nEn extends AppL10n {
   @override
   String get devicesLookingHint =>
       'Put the strap on so it wakes up. On a watch, turn on heart rate broadcast first.';
+
+  @override
+  String get devicesScales => 'Scales';
+
+  @override
+  String get devicesNoScaleYet =>
+      'No scale added yet. Standard Bluetooth scales work, and so do the common scales that come with the OKOK app.';
+
+  @override
+  String get devicesAddScale => 'Add a scale';
+
+  @override
+  String get devicesTapToWeighIn => 'Tap to weigh in';
+
+  @override
+  String get devicesUnnamedScale => 'Scale';
+
+  @override
+  String get devicesUnnamedDevice => 'Unnamed device';
+
+  @override
+  String get devicesLookingScales => 'Looking for scales';
+
+  @override
+  String get devicesLookingScalesHint =>
+      'Step on the scale so it wakes up, and stay on it for a moment.';
+
+  @override
+  String get devicesShowEverything => 'Show every nearby device';
+
+  @override
+  String get devicesShowEverythingHint =>
+      'If your scale isn\'t listed above, find it here to see what it sends.';
+
+  @override
+  String get devicesNotRecognised =>
+      'Fitness doesn\'t know how to read this device yet. This is what it broadcasts. Copy it and send it to support so it can be added.';
+
+  @override
+  String get devicesCopyDetails => 'Copy';
+
+  @override
+  String get devicesStepOnScale => 'Step on the scale.';
+
+  @override
+  String get devicesWeightSettling => 'Hold still…';
+
+  @override
+  String get devicesWeightReady => 'Save it to today, or step on again.';
+
+  @override
+  String get devicesSaveWeight => 'Save weight';
+
+  @override
+  String devicesBodyFat(String percent) {
+    return 'Body fat $percent';
+  }
+
+  @override
+  String devicesWeightSaved(String weight) {
+    return 'Saved $weight to today.';
+  }
 }

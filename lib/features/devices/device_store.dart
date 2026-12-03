@@ -4,7 +4,17 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// What a remembered device is used for.
-enum DeviceKind { heartRate }
+enum DeviceKind {
+  heartRate,
+
+  /// A scale with the standard Weight Scale / Body Composition profiles.
+  scale,
+
+  /// A scale that broadcasts its weighings the "OKOK" way.
+  okokScale;
+
+  bool get isScale => this == scale || this == okokScale;
+}
 
 /// A Bluetooth device the person added on the Devices page.
 @immutable

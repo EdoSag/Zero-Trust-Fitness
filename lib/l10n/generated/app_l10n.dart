@@ -4540,7 +4540,7 @@ abstract class AppL10n {
   /// No description provided for @devicesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Heart rate sensors over Bluetooth'**
+  /// **'Heart rate sensors and scales over Bluetooth'**
   String get devicesSubtitle;
 
   /// No description provided for @devicesIntro.
@@ -4570,7 +4570,7 @@ abstract class AppL10n {
   /// No description provided for @devicesPrivacyNote.
   ///
   /// In en, this message translates to:
-  /// **'During a GPS workout the sensor shows your heart rate live. The average, the highest and your Heart Points are saved with the workout, encrypted like everything else. The list of sensors stays on this phone.'**
+  /// **'During a GPS workout the sensor shows your heart rate live. The average, the highest and your Heart Points are saved with the workout. A weight from the scale is saved to today once you confirm it. All of it is encrypted like everything else, and the list of devices stays on this phone.'**
   String get devicesPrivacyNote;
 
   /// No description provided for @devicesBluetoothOff.
@@ -4656,6 +4656,114 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Put the strap on so it wakes up. On a watch, turn on heart rate broadcast first.'**
   String get devicesLookingHint;
+
+  /// No description provided for @devicesScales.
+  ///
+  /// In en, this message translates to:
+  /// **'Scales'**
+  String get devicesScales;
+
+  /// No description provided for @devicesNoScaleYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No scale added yet. Standard Bluetooth scales work, and so do the common scales that come with the OKOK app.'**
+  String get devicesNoScaleYet;
+
+  /// No description provided for @devicesAddScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a scale'**
+  String get devicesAddScale;
+
+  /// No description provided for @devicesTapToWeighIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to weigh in'**
+  String get devicesTapToWeighIn;
+
+  /// No description provided for @devicesUnnamedScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale'**
+  String get devicesUnnamedScale;
+
+  /// No description provided for @devicesUnnamedDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed device'**
+  String get devicesUnnamedDevice;
+
+  /// No description provided for @devicesLookingScales.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for scales'**
+  String get devicesLookingScales;
+
+  /// No description provided for @devicesLookingScalesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Step on the scale so it wakes up, and stay on it for a moment.'**
+  String get devicesLookingScalesHint;
+
+  /// No description provided for @devicesShowEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every nearby device'**
+  String get devicesShowEverything;
+
+  /// No description provided for @devicesShowEverythingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If your scale isn\'t listed above, find it here to see what it sends.'**
+  String get devicesShowEverythingHint;
+
+  /// No description provided for @devicesNotRecognised.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness doesn\'t know how to read this device yet. This is what it broadcasts. Copy it and send it to support so it can be added.'**
+  String get devicesNotRecognised;
+
+  /// No description provided for @devicesCopyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get devicesCopyDetails;
+
+  /// No description provided for @devicesStepOnScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Step on the scale.'**
+  String get devicesStepOnScale;
+
+  /// No description provided for @devicesWeightSettling.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold still…'**
+  String get devicesWeightSettling;
+
+  /// No description provided for @devicesWeightReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Save it to today, or step on again.'**
+  String get devicesWeightReady;
+
+  /// No description provided for @devicesSaveWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Save weight'**
+  String get devicesSaveWeight;
+
+  /// No description provided for @devicesBodyFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat {percent}'**
+  String devicesBodyFat(String percent);
+
+  /// No description provided for @devicesWeightSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {weight} to today.'**
+  String devicesWeightSaved(String weight);
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

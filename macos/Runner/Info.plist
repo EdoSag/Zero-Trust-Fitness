@@ -27,7 +27,7 @@
 	<key>NSMainNibFile</key>
 	<string>MainMenu</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Bluetooth is used to read heart rate sensors you add, directly on this device.</string>
+	<string>Bluetooth is used to read the heart rate sensors and scales you add, directly on this device.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

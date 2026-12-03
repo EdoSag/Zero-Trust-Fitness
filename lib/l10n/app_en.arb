@@ -1573,12 +1573,12 @@
   "averageStages": "Average night by stage",
   "sleepSourcesNote": "From Health Connect and the nights you enter by hand. A night counts on the morning it ends. It is read on this phone and saved encrypted, like everything else.",
   "devices": "Devices",
-  "devicesSubtitle": "Heart rate sensors over Bluetooth",
+  "devicesSubtitle": "Heart rate sensors and scales over Bluetooth",
   "devicesIntro": "Fitness reads Bluetooth sensors directly, with the standard profiles. No other app and no cloud is involved.",
   "devicesHeartRateSensors": "Heart rate sensors",
   "devicesNoneYet": "No sensor added yet. Chest straps, arm bands and watches that can broadcast heart rate all work.",
   "devicesAddHeartRate": "Add a heart rate sensor",
-  "devicesPrivacyNote": "During a GPS workout the sensor shows your heart rate live. The average, the highest and your Heart Points are saved with the workout, encrypted like everything else. The list of sensors stays on this phone.",
+  "devicesPrivacyNote": "During a GPS workout the sensor shows your heart rate live. The average, the highest and your Heart Points are saved with the workout. A weight from the scale is saved to today once you confirm it. All of it is encrypted like everything else, and the list of devices stays on this phone.",
   "devicesBluetoothOff": "Turn on Bluetooth, then try again.",
   "devicesBluetoothDenied": "Fitness isn't allowed to use nearby devices. Allow it in the phone's settings, then try again.",
   "devicesBluetoothUnsupported": "This device has no Bluetooth that Fitness can use.",
@@ -1613,5 +1613,37 @@
     }
   },
   "devicesLooking": "Looking for sensors",
-  "devicesLookingHint": "Put the strap on so it wakes up. On a watch, turn on heart rate broadcast first."
+  "devicesLookingHint": "Put the strap on so it wakes up. On a watch, turn on heart rate broadcast first.",
+  "devicesScales": "Scales",
+  "devicesNoScaleYet": "No scale added yet. Standard Bluetooth scales work, and so do the common scales that come with the OKOK app.",
+  "devicesAddScale": "Add a scale",
+  "devicesTapToWeighIn": "Tap to weigh in",
+  "devicesUnnamedScale": "Scale",
+  "devicesUnnamedDevice": "Unnamed device",
+  "devicesLookingScales": "Looking for scales",
+  "devicesLookingScalesHint": "Step on the scale so it wakes up, and stay on it for a moment.",
+  "devicesShowEverything": "Show every nearby device",
+  "devicesShowEverythingHint": "If your scale isn't listed above, find it here to see what it sends.",
+  "devicesNotRecognised": "Fitness doesn't know how to read this device yet. This is what it broadcasts. Copy it and send it to support so it can be added.",
+  "devicesCopyDetails": "Copy",
+  "devicesStepOnScale": "Step on the scale.",
+  "devicesWeightSettling": "Hold still…",
+  "devicesWeightReady": "Save it to today, or step on again.",
+  "devicesSaveWeight": "Save weight",
+  "devicesBodyFat": "Body fat {percent}",
+  "@devicesBodyFat": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesWeightSaved": "Saved {weight} to today.",
+  "@devicesWeightSaved": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  }
 }
