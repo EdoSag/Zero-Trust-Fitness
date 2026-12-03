@@ -1571,5 +1571,47 @@
   "sleepStageAsleep": "Asleep",
   "sleepStageAwake": "Awake",
   "averageStages": "Average night by stage",
-  "sleepSourcesNote": "From Health Connect and the nights you enter by hand. A night counts on the morning it ends. It is read on this phone and saved encrypted, like everything else."
+  "sleepSourcesNote": "From Health Connect and the nights you enter by hand. A night counts on the morning it ends. It is read on this phone and saved encrypted, like everything else.",
+  "devices": "Devices",
+  "devicesSubtitle": "Heart rate sensors over Bluetooth",
+  "devicesIntro": "Fitness reads Bluetooth sensors directly, with the standard profiles. No other app and no cloud is involved.",
+  "devicesHeartRateSensors": "Heart rate sensors",
+  "devicesNoneYet": "No sensor added yet. Chest straps, arm bands and watches that can broadcast heart rate all work.",
+  "devicesAddHeartRate": "Add a heart rate sensor",
+  "devicesPrivacyNote": "During a GPS workout the sensor shows your heart rate live. The average, the highest and your Heart Points are saved with the workout, encrypted like everything else. The list of sensors stays on this phone.",
+  "devicesBluetoothOff": "Turn on Bluetooth, then try again.",
+  "devicesBluetoothDenied": "Fitness isn't allowed to use nearby devices. Allow it in the phone's settings, then try again.",
+  "devicesBluetoothUnsupported": "This device has no Bluetooth that Fitness can use.",
+  "devicesForgetTitle": "Forget {name}?",
+  "@devicesForgetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesForgetBody": "Fitness stops connecting to it. Workouts already saved keep their heart rate.",
+  "devicesForget": "Forget",
+  "devicesUnnamedSensor": "Heart rate sensor",
+  "devicesNotConnected": "Not connected",
+  "devicesSearching": "Looking for it…",
+  "devicesConnected": "Connected",
+  "devicesBpm": "{bpm} bpm",
+  "@devicesBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesBattery": "Battery {level}",
+  "@devicesBattery": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesLooking": "Looking for sensors",
+  "devicesLookingHint": "Put the strap on so it wakes up. On a watch, turn on heart rate broadcast first."
 }

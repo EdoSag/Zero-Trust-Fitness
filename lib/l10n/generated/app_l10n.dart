@@ -4530,6 +4530,132 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'From Health Connect and the nights you enter by hand. A night counts on the morning it ends. It is read on this phone and saved encrypted, like everything else.'**
   String get sleepSourcesNote;
+
+  /// No description provided for @devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get devices;
+
+  /// No description provided for @devicesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate sensors over Bluetooth'**
+  String get devicesSubtitle;
+
+  /// No description provided for @devicesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness reads Bluetooth sensors directly, with the standard profiles. No other app and no cloud is involved.'**
+  String get devicesIntro;
+
+  /// No description provided for @devicesHeartRateSensors.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate sensors'**
+  String get devicesHeartRateSensors;
+
+  /// No description provided for @devicesNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No sensor added yet. Chest straps, arm bands and watches that can broadcast heart rate all work.'**
+  String get devicesNoneYet;
+
+  /// No description provided for @devicesAddHeartRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a heart rate sensor'**
+  String get devicesAddHeartRate;
+
+  /// No description provided for @devicesPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'During a GPS workout the sensor shows your heart rate live. The average, the highest and your Heart Points are saved with the workout, encrypted like everything else. The list of sensors stays on this phone.'**
+  String get devicesPrivacyNote;
+
+  /// No description provided for @devicesBluetoothOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Bluetooth, then try again.'**
+  String get devicesBluetoothOff;
+
+  /// No description provided for @devicesBluetoothDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness isn\'t allowed to use nearby devices. Allow it in the phone\'s settings, then try again.'**
+  String get devicesBluetoothDenied;
+
+  /// No description provided for @devicesBluetoothUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no Bluetooth that Fitness can use.'**
+  String get devicesBluetoothUnsupported;
+
+  /// No description provided for @devicesForgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget {name}?'**
+  String devicesForgetTitle(String name);
+
+  /// No description provided for @devicesForgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness stops connecting to it. Workouts already saved keep their heart rate.'**
+  String get devicesForgetBody;
+
+  /// No description provided for @devicesForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get devicesForget;
+
+  /// No description provided for @devicesUnnamedSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate sensor'**
+  String get devicesUnnamedSensor;
+
+  /// No description provided for @devicesNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get devicesNotConnected;
+
+  /// No description provided for @devicesSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for it…'**
+  String get devicesSearching;
+
+  /// No description provided for @devicesConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get devicesConnected;
+
+  /// No description provided for @devicesBpm.
+  ///
+  /// In en, this message translates to:
+  /// **'{bpm} bpm'**
+  String devicesBpm(int bpm);
+
+  /// No description provided for @devicesBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery {level}'**
+  String devicesBattery(String level);
+
+  /// No description provided for @devicesLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for sensors'**
+  String get devicesLooking;
+
+  /// No description provided for @devicesLookingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Put the strap on so it wakes up. On a watch, turn on heart rate broadcast first.'**
+  String get devicesLookingHint;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

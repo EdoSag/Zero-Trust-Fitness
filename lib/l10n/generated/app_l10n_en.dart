@@ -2652,4 +2652,80 @@ class AppL10nEn extends AppL10n {
   @override
   String get sleepSourcesNote =>
       'From Health Connect and the nights you enter by hand. A night counts on the morning it ends. It is read on this phone and saved encrypted, like everything else.';
+
+  @override
+  String get devices => 'Devices';
+
+  @override
+  String get devicesSubtitle => 'Heart rate sensors over Bluetooth';
+
+  @override
+  String get devicesIntro =>
+      'Fitness reads Bluetooth sensors directly, with the standard profiles. No other app and no cloud is involved.';
+
+  @override
+  String get devicesHeartRateSensors => 'Heart rate sensors';
+
+  @override
+  String get devicesNoneYet =>
+      'No sensor added yet. Chest straps, arm bands and watches that can broadcast heart rate all work.';
+
+  @override
+  String get devicesAddHeartRate => 'Add a heart rate sensor';
+
+  @override
+  String get devicesPrivacyNote =>
+      'During a GPS workout the sensor shows your heart rate live. The average, the highest and your Heart Points are saved with the workout, encrypted like everything else. The list of sensors stays on this phone.';
+
+  @override
+  String get devicesBluetoothOff => 'Turn on Bluetooth, then try again.';
+
+  @override
+  String get devicesBluetoothDenied =>
+      'Fitness isn\'t allowed to use nearby devices. Allow it in the phone\'s settings, then try again.';
+
+  @override
+  String get devicesBluetoothUnsupported =>
+      'This device has no Bluetooth that Fitness can use.';
+
+  @override
+  String devicesForgetTitle(String name) {
+    return 'Forget $name?';
+  }
+
+  @override
+  String get devicesForgetBody =>
+      'Fitness stops connecting to it. Workouts already saved keep their heart rate.';
+
+  @override
+  String get devicesForget => 'Forget';
+
+  @override
+  String get devicesUnnamedSensor => 'Heart rate sensor';
+
+  @override
+  String get devicesNotConnected => 'Not connected';
+
+  @override
+  String get devicesSearching => 'Looking for it…';
+
+  @override
+  String get devicesConnected => 'Connected';
+
+  @override
+  String devicesBpm(int bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String devicesBattery(String level) {
+    return 'Battery $level';
+  }
+
+  @override
+  String get devicesLooking => 'Looking for sensors';
+
+  @override
+  String get devicesLookingHint =>
+      'Put the strap on so it wakes up. On a watch, turn on heart rate broadcast first.';
 }
