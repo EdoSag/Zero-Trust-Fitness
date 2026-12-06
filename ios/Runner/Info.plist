@@ -69,6 +69,8 @@
     <true/>
     <key>UIApplicationSupportsIndirectInputEvents</key>
     <true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Bluetooth is used to read the heart rate sensors and scales you add, directly on this device.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Location is used for privacy-first on-device run and cycling tracking.</string>
 </dict>

@@ -13,6 +13,7 @@ import 'package:zerotrust_fitness/features/achievements/presentation/achievement
 import 'package:zerotrust_fitness/features/achievements/presentation/medal_chip.dart';
 import 'package:zerotrust_fitness/features/health/data/health_writeback.dart';
 import 'package:zerotrust_fitness/features/wear/wear_companion.dart';
+import 'package:zerotrust_fitness/pages/devices_page.dart';
 import 'package:zerotrust_fitness/pages/export_restore_page.dart';
 import 'package:zerotrust_fitness/pages/google_fit_import_page.dart';
 import 'package:zerotrust_fitness/pages/goals_page.dart';
@@ -395,6 +396,14 @@ class _FitnessSettingsPageState extends ConsumerState<FitnessSettingsPage> {
               if (mounted) setState(() => _watch = on);
             },
           ),
+        ListTile(
+          leading: const Icon(Icons.bluetooth),
+          title: Text(context.l10n.devices),
+          subtitle: Text(context.l10n.devicesSubtitle),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const DevicesPage()),
+          ),
+        ),
         ListTile(
           leading: const Icon(Icons.straighten_outlined),
           title: Text(context.l10n.unitsFormatX),

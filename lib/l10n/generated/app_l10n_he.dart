@@ -2628,4 +2628,142 @@ class AppL10nHe extends AppL10n {
   @override
   String get sleepSourcesNote =>
       'מ-Health Connect ומהלילות שהזנת ידנית. לילה נספר בבוקר שבו הוא מסתיים. הנתונים נקראים בטלפון הזה ונשמרים מוצפנים, כמו כל השאר.';
+
+  @override
+  String get devices => 'מכשירים';
+
+  @override
+  String get devicesSubtitle => 'חיישני דופק ומשקלים ב-Bluetooth';
+
+  @override
+  String get devicesIntro =>
+      'Fitness קוראת חיישני Bluetooth ישירות, בפרופילים הסטנדרטיים. בלי אפליקציה אחרת ובלי ענן.';
+
+  @override
+  String get devicesHeartRateSensors => 'חיישני דופק';
+
+  @override
+  String get devicesNoneYet =>
+      'עדיין לא נוסף חיישן. רצועות חזה, רצועות זרוע ושעונים שיכולים לשדר דופק מתאימים כולם.';
+
+  @override
+  String get devicesAddHeartRate => 'הוספת חיישן דופק';
+
+  @override
+  String get devicesPrivacyNote =>
+      'באימון GPS החיישן מציג את הדופק בזמן אמת. הממוצע, הגבוה ביותר ונקודות הלב נשמרים עם האימון. משקל מהמשקל נשמר להיום אחרי שמאשרים אותו. הכול מוצפן כמו כל השאר, ורשימת המכשירים נשארת בטלפון הזה.';
+
+  @override
+  String get devicesBluetoothOff => 'יש להפעיל Bluetooth ולנסות שוב.';
+
+  @override
+  String get devicesBluetoothDenied =>
+      'ל-Fitness אין הרשאה להשתמש במכשירים קרובים. יש לאשר זאת בהגדרות הטלפון ולנסות שוב.';
+
+  @override
+  String get devicesBluetoothUnsupported =>
+      'במכשיר הזה אין Bluetooth ש-Fitness יכולה להשתמש בו.';
+
+  @override
+  String devicesForgetTitle(String name) {
+    return 'לשכוח את $name?';
+  }
+
+  @override
+  String get devicesForgetBody =>
+      'Fitness תפסיק להתחבר אליו. אימונים שכבר נשמרו שומרים על הדופק שלהם.';
+
+  @override
+  String get devicesForget => 'לשכוח';
+
+  @override
+  String get devicesUnnamedSensor => 'חיישן דופק';
+
+  @override
+  String get devicesNotConnected => 'לא מחובר';
+
+  @override
+  String get devicesSearching => 'מחפש אותו…';
+
+  @override
+  String get devicesConnected => 'מחובר';
+
+  @override
+  String devicesBpm(int bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String devicesBattery(String level) {
+    return 'סוללה $level';
+  }
+
+  @override
+  String get devicesLooking => 'מחפש חיישנים';
+
+  @override
+  String get devicesLookingHint =>
+      'יש לענוד את הרצועה כדי שתתעורר. בשעון יש להפעיל קודם שידור דופק.';
+
+  @override
+  String get devicesScales => 'משקלים';
+
+  @override
+  String get devicesNoScaleYet =>
+      'עדיין לא נוסף משקל. משקלי Bluetooth סטנדרטיים מתאימים, וגם המשקלים הנפוצים שמגיעים עם אפליקציית OKOK.';
+
+  @override
+  String get devicesAddScale => 'הוספת משקל';
+
+  @override
+  String get devicesTapToWeighIn => 'להקיש כדי להישקל';
+
+  @override
+  String get devicesUnnamedScale => 'משקל';
+
+  @override
+  String get devicesUnnamedDevice => 'מכשיר ללא שם';
+
+  @override
+  String get devicesLookingScales => 'מחפש משקלים';
+
+  @override
+  String get devicesLookingScalesHint =>
+      'יש לעלות על המשקל כדי שיתעורר, ולהישאר עליו רגע.';
+
+  @override
+  String get devicesShowEverything => 'הצגת כל המכשירים הקרובים';
+
+  @override
+  String get devicesShowEverythingHint =>
+      'אם המשקל לא מופיע למעלה, אפשר למצוא אותו כאן ולראות מה הוא משדר.';
+
+  @override
+  String get devicesNotRecognised =>
+      'Fitness עדיין לא יודעת לקרוא את המכשיר הזה. זה מה שהוא משדר. אפשר להעתיק ולשלוח לתמיכה כדי שיתווסף.';
+
+  @override
+  String get devicesCopyDetails => 'העתקה';
+
+  @override
+  String get devicesStepOnScale => 'יש לעלות על המשקל.';
+
+  @override
+  String get devicesWeightSettling => 'לא לזוז…';
+
+  @override
+  String get devicesWeightReady => 'אפשר לשמור להיום, או לעלות שוב.';
+
+  @override
+  String get devicesSaveWeight => 'שמירת המשקל';
+
+  @override
+  String devicesBodyFat(String percent) {
+    return 'שומן גוף $percent';
+  }
+
+  @override
+  String devicesWeightSaved(String weight) {
+    return '$weight נשמר להיום.';
+  }
 }

@@ -738,5 +738,79 @@
   "sleepStageAsleep": "שינה",
   "sleepStageAwake": "ערות",
   "averageStages": "לילה ממוצע לפי שלבים",
-  "sleepSourcesNote": "מ-Health Connect ומהלילות שהזנת ידנית. לילה נספר בבוקר שבו הוא מסתיים. הנתונים נקראים בטלפון הזה ונשמרים מוצפנים, כמו כל השאר."
+  "sleepSourcesNote": "מ-Health Connect ומהלילות שהזנת ידנית. לילה נספר בבוקר שבו הוא מסתיים. הנתונים נקראים בטלפון הזה ונשמרים מוצפנים, כמו כל השאר.",
+  "devices": "מכשירים",
+  "devicesSubtitle": "חיישני דופק ומשקלים ב-Bluetooth",
+  "devicesIntro": "Fitness קוראת חיישני Bluetooth ישירות, בפרופילים הסטנדרטיים. בלי אפליקציה אחרת ובלי ענן.",
+  "devicesHeartRateSensors": "חיישני דופק",
+  "devicesNoneYet": "עדיין לא נוסף חיישן. רצועות חזה, רצועות זרוע ושעונים שיכולים לשדר דופק מתאימים כולם.",
+  "devicesAddHeartRate": "הוספת חיישן דופק",
+  "devicesPrivacyNote": "באימון GPS החיישן מציג את הדופק בזמן אמת. הממוצע, הגבוה ביותר ונקודות הלב נשמרים עם האימון. משקל מהמשקל נשמר להיום אחרי שמאשרים אותו. הכול מוצפן כמו כל השאר, ורשימת המכשירים נשארת בטלפון הזה.",
+  "devicesBluetoothOff": "יש להפעיל Bluetooth ולנסות שוב.",
+  "devicesBluetoothDenied": "ל-Fitness אין הרשאה להשתמש במכשירים קרובים. יש לאשר זאת בהגדרות הטלפון ולנסות שוב.",
+  "devicesBluetoothUnsupported": "במכשיר הזה אין Bluetooth ש-Fitness יכולה להשתמש בו.",
+  "devicesForgetTitle": "לשכוח את {name}?",
+  "@devicesForgetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesForgetBody": "Fitness תפסיק להתחבר אליו. אימונים שכבר נשמרו שומרים על הדופק שלהם.",
+  "devicesForget": "לשכוח",
+  "devicesUnnamedSensor": "חיישן דופק",
+  "devicesNotConnected": "לא מחובר",
+  "devicesSearching": "מחפש אותו…",
+  "devicesConnected": "מחובר",
+  "devicesBpm": "{bpm} bpm",
+  "@devicesBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesBattery": "סוללה {level}",
+  "@devicesBattery": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesLooking": "מחפש חיישנים",
+  "devicesLookingHint": "יש לענוד את הרצועה כדי שתתעורר. בשעון יש להפעיל קודם שידור דופק.",
+  "devicesScales": "משקלים",
+  "devicesNoScaleYet": "עדיין לא נוסף משקל. משקלי Bluetooth סטנדרטיים מתאימים, וגם המשקלים הנפוצים שמגיעים עם אפליקציית OKOK.",
+  "devicesAddScale": "הוספת משקל",
+  "devicesTapToWeighIn": "להקיש כדי להישקל",
+  "devicesUnnamedScale": "משקל",
+  "devicesUnnamedDevice": "מכשיר ללא שם",
+  "devicesLookingScales": "מחפש משקלים",
+  "devicesLookingScalesHint": "יש לעלות על המשקל כדי שיתעורר, ולהישאר עליו רגע.",
+  "devicesShowEverything": "הצגת כל המכשירים הקרובים",
+  "devicesShowEverythingHint": "אם המשקל לא מופיע למעלה, אפשר למצוא אותו כאן ולראות מה הוא משדר.",
+  "devicesNotRecognised": "Fitness עדיין לא יודעת לקרוא את המכשיר הזה. זה מה שהוא משדר. אפשר להעתיק ולשלוח לתמיכה כדי שיתווסף.",
+  "devicesCopyDetails": "העתקה",
+  "devicesStepOnScale": "יש לעלות על המשקל.",
+  "devicesWeightSettling": "לא לזוז…",
+  "devicesWeightReady": "אפשר לשמור להיום, או לעלות שוב.",
+  "devicesSaveWeight": "שמירת המשקל",
+  "devicesBodyFat": "שומן גוף {percent}",
+  "@devicesBodyFat": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesWeightSaved": "{weight} נשמר להיום.",
+  "@devicesWeightSaved": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1,7 +1,8 @@
 # Builds a signed release APK on every push to main and publishes it as a
 # GitHub Release, so the app can be downloaded and installed without Google
 # Play. Pull requests get the same build as a downloadable artifact (no
-# release), which shows a change still builds before it is merged.
+# release), which shows a change still builds before it is merged. A pull
+# request build is signed with a throwaway key, never the release keystore.
 #
 # One-time setup (Settings > Secrets and variables > Actions > New secret):
 #   ANDROID_KEYSTORE_BASE64   the release keystore, base64 encoded
@@ -16,8 +17,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Read-only by default. Only the release job below may write.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: apk-${{ github.ref }}
@@ -29,6 +31,13 @@ env:
 
 jobs:
   apk:
+    outputs:
+      version: ${{ steps.files.outputs.version }}
+      build: ${{ steps.files.outputs.build }}
+      apk: ${{ steps.files.outputs.apk }}
+      wear_apk: ${{ steps.files.outputs.wear_apk }}
+      aab: ${{ steps.files.outputs.aab }}
+      wear_aab: ${{ steps.files.outputs.wear_aab }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # A throwaway database for the release checks below.
@@ -40,16 +49,16 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
           # Pinned: Flutter 3.50 deprecates package:flutter/material.dart, which
@@ -77,16 +86,21 @@ jobs:
           fi
 
       - name: Restore the release keystore
+        # Pull request builds never get the real keystore: a pull request can
+        # change what this job runs, and whatever runs here could copy the
+        # key. They are signed with a throwaway key below. For a build of a
+        # branch that installs over a released app, start this workflow by
+        # hand on that branch (Actions > Android APK > Run workflow).
         env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEYSTORE_BASE64: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+          KEYSTORE_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
             printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/codemagic.keystore"
           elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             # Lets a PR still prove the app builds; this APK will not install
             # over a released one. Releases never use a throwaway key.
-            echo "::warning::Signing secrets not set; signing this PR build with a throwaway key."
+            echo "::notice::Pull request build: signed with a throwaway key, so it will not install over a released app."
             KEYSTORE_PASSWORD=$(openssl rand -hex 16)
             echo "::add-mask::$KEYSTORE_PASSWORD"
             keytool -genkeypair -keystore "$RUNNER_TEMP/codemagic.keystore" -storetype PKCS12 \
@@ -110,7 +124,7 @@ jobs:
         run: sed -i '/^org\.gradle\.java\.home=/d' android/gradle.properties
 
       - name: Cache the Gradle distribution
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.gradle-dist
           key: gradle-dist-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties') }}
@@ -192,7 +206,7 @@ jobs:
             echo "WEAR_AAB=$WEAR_AAB"
           } >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: env.AAB != ''
         with:
           name: ${{ env.AAB }}
@@ -201,7 +215,7 @@ jobs:
             ${{ env.WEAR_AAB }}
           retention-days: 14
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ env.APK }}
           path: |
@@ -209,8 +223,50 @@ jobs:
             ${{ env.WEAR_APK }}
           retention-days: 14
 
+      - name: Pass the file names to the release job
+        id: files
+        run: |
+          {
+            echo "version=$VERSION"
+            echo "build=$BUILD"
+            echo "apk=$APK"
+            echo "wear_apk=$WEAR_APK"
+            echo "aab=$AAB"
+            echo "wear_aab=$WEAR_AAB"
+          } >> "$GITHUB_OUTPUT"
+
+  # Publishing is a job of its own so that only it may write to the
+  # repository. The build job above runs the code of every dependency, and
+  # can only read.
+  release:
+    name: Publish the GitHub Release
+    needs: apk
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.apk.outputs.version }}
+      BUILD: ${{ needs.apk.outputs.build }}
+      APK: ${{ needs.apk.outputs.apk }}
+      WEAR_APK: ${{ needs.apk.outputs.wear_apk }}
+      AAB: ${{ needs.apk.outputs.aab }}
+      WEAR_AAB: ${{ needs.apk.outputs.wear_aab }}
+    steps:
+      # For the subject of the latest commit, used in the release notes.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: env.AAB != ''
+        with:
+          name: ${{ env.AAB }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ${{ env.APK }}
+
       - name: Publish the GitHub Release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

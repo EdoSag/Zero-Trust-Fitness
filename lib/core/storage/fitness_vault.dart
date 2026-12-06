@@ -396,13 +396,18 @@ class FitnessVault {
     final previous = id == null ? null : await workouts.get(store, id);
     final merged = <String, dynamic>{...?previous?.data, ...data};
     merged.remove('heart_points');
-    final points = merged['source'] == null
-        ? HeartPointCalculator.calculateFromManualWorkout(
-            activityType: merged['type']?.toString() ?? '',
-            durationMinutes: (merged['duration'] as num?)?.toInt() ?? 0,
-            intensity: (merged['intensity'] as num?)?.toInt() ?? 5,
-          )
-        : 0;
+    // `hr_points`: Heart Points measured by a heart rate sensor during the
+    // workout. They win over the guess from duration and intensity.
+    final measured = merged['hr_points'];
+    final points = merged['source'] != null
+        ? 0
+        : measured is num
+            ? measured.toInt()
+            : HeartPointCalculator.calculateFromManualWorkout(
+                activityType: merged['type']?.toString() ?? '',
+                durationMinutes: (merged['duration'] as num?)?.toInt() ?? 0,
+                intensity: (merged['intensity'] as num?)?.toInt() ?? 5,
+              );
     merged['heart_points'] = points;
     final itemId = await saveWorkout(merged, id: id);
 

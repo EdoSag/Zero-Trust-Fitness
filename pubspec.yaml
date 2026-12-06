@@ -1,7 +1,7 @@
 name: zerotrust_fitness
 description: Zero-Trust Fitness, end-to-end encrypted activity and health tracking.
 publish_to: none
-version: 0.11.1+26
+version: 0.13.0+28
 environment:
   sdk: ^3.8.0
 
@@ -63,6 +63,11 @@ dependencies:
   # The same packages as ZT Meds.
   qr_flutter: ^4.1.0
   qr_code_scanner_plus: ">=2.1.2 <2.2.0"
+  # Bluetooth sensors (heart rate straps, scales, bike and run sensors),
+  # read directly with the standard profiles: no vendor app or cloud.
+  # 3.1.1 and later need dbus 0.8, which flutter_local_notifications 18
+  # (dbus 0.7) can't share; lift the cap when that package moves up.
+  universal_ble: ">=3.0.0 <3.1.1"
 dev_dependencies:
   # Release checks every Zero-Trust app runs in CI (keys, sync, sign-in, app
   # setup, database). Independent of zero_trust_core, so it may be newer.
