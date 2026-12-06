@@ -1390,17 +1390,17 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/zero_trust_core"
-      ref: "v1.0.1"
-      resolved-ref: a27adea1a4a36959fc7bdbf10dc903fcd1f30b45
+      ref: c1aafc081be6947a727c91726ad5e03f25193e30
+      resolved-ref: c1aafc081be6947a727c91726ad5e03f25193e30
       url: "https://github.com/EdoSag/Zero-Trust-Core.git"
     source: git
-    version: "1.0.1"
+    version: "1.3.0"
   zt_crypto:
     dependency: transitive
     description:
       path: "packages/zt_crypto"
-      ref: a27adea1a4a36959fc7bdbf10dc903fcd1f30b45
-      resolved-ref: a27adea1a4a36959fc7bdbf10dc903fcd1f30b45
+      ref: c1aafc081be6947a727c91726ad5e03f25193e30
+      resolved-ref: c1aafc081be6947a727c91726ad5e03f25193e30
       url: "https://github.com/EdoSag/Zero-Trust-Core.git"
     source: git
     version: "0.3.2"
@@ -1408,11 +1408,11 @@ packages:
     dependency: "direct dev"
     description:
       path: "packages/zt_release_checks"
-      ref: "v1.0.1"
-      resolved-ref: a27adea1a4a36959fc7bdbf10dc903fcd1f30b45
+      ref: c1aafc081be6947a727c91726ad5e03f25193e30
+      resolved-ref: c1aafc081be6947a727c91726ad5e03f25193e30
       url: "https://github.com/EdoSag/Zero-Trust-Core.git"
     source: git
-    version: "0.1.0"
+    version: "0.2.0"
 sdks:
   dart: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"

@@ -1,7 +1,7 @@
 name: zerotrust_fitness
 description: Zero-Trust Fitness, end-to-end encrypted activity and health tracking.
 publish_to: none
-version: 0.13.0+28
+version: 0.13.1+29
 environment:
   sdk: ^3.8.0
 
@@ -24,7 +24,7 @@ dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zero_trust_core
-      ref: v1.0.1
+      ref: c1aafc081be6947a727c91726ad5e03f25193e30  # v1.3.0
   flutter_riverpod: ^3.5.0
   supabase_flutter: ^2.10.0
   # Reset links from account emails (EmailLinks).
@@ -75,7 +75,7 @@ dev_dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_release_checks
-      ref: v1.0.1
+      ref: c1aafc081be6947a727c91726ad5e03f25193e30  # v1.3.0
   flutter_test:
     sdk: flutter
   flutter_lints: 5.0.0
