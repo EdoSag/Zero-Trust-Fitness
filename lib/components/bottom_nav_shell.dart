@@ -238,6 +238,9 @@ class _BottomNavShellState extends ConsumerState<BottomNavShell>
           manualContributions: manualOverrides
         );
         await _backfillRecentDays(deduplicated, vault, sleepByDay);
+        if (readableTypes.contains(HealthDataType.WATER)) {
+          await _repairDoubledWater(vault);
+        }
         final vaultRows = await vault.fetchDailyMetrics();
         final combinedToday = _metricsForDate(DateTime.now(), vaultRows);
         if (mounted && combinedToday.isNotEmpty) {
@@ -309,6 +312,32 @@ class _BottomNavShellState extends ConsumerState<BottomNavShell>
           sleep: night.toMetrics(),
         );
       }
+    }
+  }
+
+  /// Once per vault: days saved while water copied to Health Connect was
+  /// read back as another app's hold it twice. Takes that copy out of the
+  /// last 30 days. Tried again on the next load when the read fails.
+  Future<void> _repairDoubledWater(FitnessVault vault) async {
+    try {
+      // Per vault: a no-account vault and the account signed in to later
+      // each get their own repair.
+      final key =
+          'water_double_count_repaired_${await vault.idFor('water-repair')}';
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(key) ?? false) return;
+      final byDay =
+          HealthService.waterByDay(await HealthService().fetchWaterHistory());
+      for (final day in byDay.entries) {
+        await vault.dropOwnWaterFromHealth(
+          dateKey: day.key,
+          own: day.value.own,
+          other: day.value.other,
+        );
+      }
+      await prefs.setBool(key, true);
+    } catch (e) {
+      debugPrint('Water repair not done yet: $e');
     }
   }
 

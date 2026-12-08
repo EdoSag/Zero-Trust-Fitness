@@ -849,6 +849,35 @@ class FitnessVault {
     await _putDay(dateKey, merged);
   }
 
+  /// Takes this app's own water back out of a day's Health Connect share.
+  ///
+  /// Water logged here and copied to Health Connect was read back as if
+  /// another app had reported it, so such days counted it twice. [own] and
+  /// [other] are the litres Health Connect holds for the day from this app
+  /// and from other apps. The share is lowered to [other] only when what it
+  /// holds above that is no more than [own], so a day whose records another
+  /// app has since removed is left alone. Returns whether the day changed.
+  Future<bool> dropOwnWaterFromHealth({
+    required String dateKey,
+    required num own,
+    required num other,
+  }) async {
+    const tolerance = 0.0005;
+    if (own < tolerance) return false;
+    final existing = await _metricsFor(dateKey);
+    final storedHc = existing['water_l_hc'];
+    if (storedHc == null) return false;
+    final extra = storedHc - other;
+    if (extra < tolerance || extra > own + tolerance) return false;
+    final manual = existing['water_l_manual'] ?? 0;
+    final merged = Map<String, num>.from(existing)
+      ..['water_l_hc'] = other
+      ..['water_l_manual'] = manual
+      ..['water_l'] = other + manual;
+    await _putDay(dateKey, merged);
+    return true;
+  }
+
   /// Sleep Health Connect reports for a past night (from a later read than
   /// the one that saved the day). Like [raiseHealthConnectTotals] it only
   /// raises: a shorter read (data deleted, permission revoked) never lowers

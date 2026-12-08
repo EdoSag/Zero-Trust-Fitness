@@ -274,6 +274,45 @@ void main() {
           sourceName: 'Water app',
         );
 
+    HealthDataPoint own(num liters, DateTime end) => HealthDataPoint(
+          uuid: 'own-${end.toIso8601String()}',
+          value: NumericHealthValue(numericValue: liters),
+          type: HealthDataType.WATER,
+          unit: HealthDataUnit.LITER,
+          dateFrom: end.subtract(const Duration(minutes: 1)),
+          dateTo: end,
+          sourcePlatform: HealthPlatformType.googleHealthConnect,
+          sourceDeviceId: 'phone',
+          // How Health Connect reports water: no id, the package as name.
+          sourceId: '',
+          sourceName: HealthService.ownSourceId,
+        );
+
+    test('water this app wrote to Health Connect is not read back', () {
+      final theirs = point(HealthDataType.WATER, 0.3, DateTime(2026, 12, 8, 9));
+      expect(
+        HealthService.withoutOwnRecords([
+          own(1.25, DateTime(2026, 12, 8, 8)),
+          theirs,
+        ]),
+        [theirs],
+      );
+    });
+
+    test('waterByDay splits each day into own and other water', () {
+      final days = HealthService.waterByDay([
+        own(1.25, DateTime(2026, 12, 8, 8)),
+        own(0.25, DateTime(2026, 12, 8, 12)),
+        point(HealthDataType.WATER, 0.3, DateTime(2026, 12, 8, 9)),
+        point(HealthDataType.STEPS, 400, DateTime(2026, 12, 8, 9)),
+        own(2, DateTime(2026, 12, 6, 20)),
+      ]);
+      expect(days.keys, unorderedEquals(['2026-12-08', '2026-12-06']));
+      expect(days['2026-12-08']!.own, 1.5);
+      expect(days['2026-12-08']!.other, 0.3);
+      expect(days['2026-12-06'], (own: 2.0, other: 0.0));
+    });
+
     test('is the end of the latest water record', () {
       final last = DateTime(2026, 11, 21, 10, 10);
       expect(
