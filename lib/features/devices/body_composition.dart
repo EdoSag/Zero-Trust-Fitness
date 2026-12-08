@@ -47,10 +47,12 @@ class BodyProfile {
         sex: sex ?? this.sex,
       );
 
+  /// Every field is written, null when cleared: the vault keeps fields an
+  /// item leaves out, so leaving one out would bring a cleared value back.
   Map<String, Object?> toJson() => {
-        if (heightCm != null) 'heightCm': heightCm,
-        if (birthYear != null) 'birthYear': birthYear,
-        if (sex != null) 'sex': sex!.name,
+        'heightCm': heightCm,
+        'birthYear': birthYear,
+        'sex': sex?.name,
       };
 
   static BodyProfile fromJson(Map<Object?, Object?> json) {

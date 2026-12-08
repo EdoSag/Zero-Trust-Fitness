@@ -94,6 +94,9 @@ void main() {
     // Clearing activity data keeps settings such as the profile.
     await vault.clearActivityData();
     expect(await vault.fetchBodyProfile(), man);
+    // Clearing a field takes it away; it doesn't come back from before.
+    await vault.saveBodyProfile(const BodyProfile(heightCm: 175));
+    expect(await vault.fetchBodyProfile(), const BodyProfile(heightCm: 175));
   });
 
   Widget app(Widget home, FitnessVault vault, String language) =>
