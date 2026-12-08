@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zerotrust_fitness/features/challenges/challenges_data.dart';
 import 'package:zerotrust_fitness/features/challenges/challenges_pages.dart';
 import 'package:zerotrust_fitness/platform/links.dart';
@@ -35,6 +36,14 @@ class _ChallengeLinksState extends ConsumerState<ChallengeLinks> {
 
   Future<void> _take() async {
     final links = await IncomingLinks.instance.take();
+    if (links.isNotEmpty && ref.read(ztLocalVaultOpenProvider)) {
+      // Joining a challenge needs an account.
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ZtL10n.of(context).errNeedsAccount)),
+      );
+      return;
+    }
     for (final link in links) {
       if (!mounted) return;
       await Navigator.of(context).push(

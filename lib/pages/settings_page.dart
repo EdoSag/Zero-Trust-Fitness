@@ -340,9 +340,15 @@ class _FitnessSettingsPageState extends ConsumerState<FitnessSettingsPage> {
           title: Text(context.l10n.challenges),
           subtitle: Text(context.l10n.challengesSubtitle),
           enabled: unlocked,
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const ChallengesPage()),
-          ),
+          // Challenges are shared through the account.
+          onTap: ref.watch(ztLocalVaultOpenProvider)
+              ? () => ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(ZtL10n.of(context).errNeedsAccount)),
+                  )
+              : () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        builder: (_) => const ChallengesPage()),
+                  ),
         ),
         ListTile(
           leading: const Icon(Icons.flag_outlined),

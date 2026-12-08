@@ -6,6 +6,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zerotrust_fitness/app/app_gate.dart';
+import 'package:zerotrust_fitness/app/vault_providers.dart';
 import 'package:zerotrust_fitness/core/services/reminder_service.dart';
 import 'package:zerotrust_fitness/core/utils/units_formatter.dart';
 import 'package:zerotrust_fitness/features/challenges/challenges_data.dart';
@@ -42,6 +43,10 @@ Future<void> main() async {
         // Challenges (F11): only organisers change a challenge, and only
         // you can post your own progress.
         ztSpacePolicyProvider.overrideWithValue(fitnessSpacePolicy),
+        // Data kept on this device gets the account's ids when it moves in.
+        ztLocalMoveProvider.overrideWith(
+          (ref) => ref.watch(fitnessLocalMoveProvider),
+        ),
       ],
       child: const ZeroTrustFitnessApp(),
     ),
