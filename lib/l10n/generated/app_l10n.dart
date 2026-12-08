@@ -4764,6 +4764,132 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Saved {weight} to today.'**
   String devicesWeightSaved(String weight);
+
+  /// No description provided for @bmi.
+  ///
+  /// In en, this message translates to:
+  /// **'BMI'**
+  String get bmi;
+
+  /// No description provided for @bodyWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Body water'**
+  String get bodyWater;
+
+  /// No description provided for @muscleMass.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle'**
+  String get muscleMass;
+
+  /// No description provided for @restingEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting energy'**
+  String get restingEnergy;
+
+  /// No description provided for @devicesStandBarefoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand barefoot with dry feet on the metal pads for body fat, water and muscle.'**
+  String get devicesStandBarefoot;
+
+  /// No description provided for @devicesEstimatesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat, water, muscle and resting energy are estimates from your height, age, sex and the scale\'s reading. Best for following a trend.'**
+  String get devicesEstimatesNote;
+
+  /// No description provided for @devicesAddBodyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add height, birth year and sex for BMI and body composition'**
+  String get devicesAddBodyProfile;
+
+  /// No description provided for @bodyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Body profile'**
+  String get bodyProfile;
+
+  /// No description provided for @bodyProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Height, birth year and sex, for BMI and body composition'**
+  String get bodyProfileSubtitle;
+
+  /// No description provided for @bodyProfileLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your vault to edit your body profile.'**
+  String get bodyProfileLocked;
+
+  /// No description provided for @bodyProfileIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Scales measure your weight and, through your feet, a small electrical resistance. With these details Fitness works out your BMI and estimates body fat, water, muscle and resting energy.'**
+  String get bodyProfileIntro;
+
+  /// No description provided for @bodyProfileHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get bodyProfileHeight;
+
+  /// No description provided for @bodyProfileCm.
+  ///
+  /// In en, this message translates to:
+  /// **'cm'**
+  String get bodyProfileCm;
+
+  /// No description provided for @bodyProfileHeightInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a height between 50 and 250 cm'**
+  String get bodyProfileHeightInvalid;
+
+  /// No description provided for @bodyProfileBirthYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth year'**
+  String get bodyProfileBirthYear;
+
+  /// No description provided for @bodyProfileBirthYearInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a real birth year'**
+  String get bodyProfileBirthYearInvalid;
+
+  /// No description provided for @bodyProfileSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get bodyProfileSex;
+
+  /// No description provided for @bodyProfileMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get bodyProfileMale;
+
+  /// No description provided for @bodyProfileFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get bodyProfileFemale;
+
+  /// No description provided for @bodyProfileSexHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The body composition equations differ for men and women.'**
+  String get bodyProfileSexHint;
+
+  /// No description provided for @bodyProfilePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept encrypted in your vault, like the rest of your health data.'**
+  String get bodyProfilePrivate;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

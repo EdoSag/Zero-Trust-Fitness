@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zerotrust_fitness/features/devices/ble_link.dart';
 import 'package:zerotrust_fitness/features/devices/ble_parsers.dart';
+import 'package:zerotrust_fitness/features/devices/body_composition.dart';
 import 'package:zerotrust_fitness/features/devices/device_store.dart';
 import 'package:zerotrust_fitness/app/vault_providers.dart';
 import 'package:zerotrust_fitness/core/storage/fitness_vault.dart';
@@ -14,6 +15,7 @@ import 'package:zerotrust_fitness/features/devices/heart_rate_monitor.dart';
 import 'package:zerotrust_fitness/features/devices/scale_parsers.dart';
 import 'package:zerotrust_fitness/features/devices/scale_reader.dart';
 import 'package:zerotrust_fitness/l10n/l10n.dart';
+import 'package:zerotrust_fitness/pages/body_profile_page.dart';
 
 /// Settings → Devices: the Bluetooth sensors Fitness reads directly (no
 /// vendor app, no cloud). Add a heart rate sensor and see it connect; add
@@ -550,15 +552,28 @@ class _WeighInSheet extends StatefulWidget {
 class _WeighInSheetState extends State<_WeighInSheet> {
   StreamSubscription<ScaleReading>? _sub;
   ScaleReading? _reading;
+
+  /// The last usable impedance: scales send it only in some frames (and
+  /// only once the feet have been measured), so a later frame without it
+  /// doesn't wipe it.
+  double? _impedance;
+  BodyProfile _profile = const BodyProfile();
   String? _error;
   bool _saving = false;
 
   @override
   void initState() {
     super.initState();
+    _loadProfile();
     _sub = widget.reader.weigh(widget.scale).listen(
       (r) {
-        if (mounted) setState(() => _reading = r);
+        if (!mounted) return;
+        setState(() {
+          _reading = r;
+          if (r.impedanceOhm case final z? when isPlausibleImpedance(z)) {
+            _impedance = z;
+          }
+        });
       },
       onError: (Object e) {
         if (mounted) setState(() => _error = ztErrorMessage(e));
@@ -566,10 +581,37 @@ class _WeighInSheetState extends State<_WeighInSheet> {
     );
   }
 
+  Future<void> _loadProfile() async {
+    try {
+      final p = await widget.vault?.fetchBodyProfile();
+      if (p != null && mounted) setState(() => _profile = p);
+    } catch (_) {
+      // Weighing works without it.
+    }
+  }
+
+  Future<void> _editProfile() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<bool>(builder: (_) => const BodyProfilePage()),
+    );
+    if (mounted) await _loadProfile();
+  }
+
   @override
   void dispose() {
     _sub?.cancel();
     super.dispose();
+  }
+
+  BodyEstimate? get _estimate {
+    final r = _reading;
+    if (r == null) return null;
+    return estimateBody(
+      weightKg: r.weightKg,
+      impedanceOhm: _impedance,
+      profile: _profile,
+      now: DateTime.now(),
+    );
   }
 
   Future<void> _save() async {
@@ -580,12 +622,19 @@ class _WeighInSheetState extends State<_WeighInSheet> {
     try {
       double round(double v, int places) =>
           double.parse(v.toStringAsFixed(places));
+      final e = _estimate;
+      // What the scale itself says wins over an estimate.
+      final fat = r.bodyFatPct ?? e?.bodyFatPct;
+      final bmi = r.bmi ?? e?.bmi;
       await vault.mergeDailyMetrics(
         dateKey: FitnessVault.dateKeyOf(DateTime.now()),
         incoming: {
           'weight_kg': round(r.weightKg, 2),
-          if (r.bodyFatPct case final f?) 'body_fat_pct': round(f, 1),
-          if (r.bmi case final b?) 'bmi': round(b, 1),
+          if (fat != null) 'body_fat_pct': round(fat, 1),
+          if (bmi != null) 'bmi': round(bmi, 1),
+          if (e?.waterPct case final w?) 'body_water_pct': round(w, 1),
+          if (e?.muscleKg case final m?) 'muscle_mass_kg': round(m, 1),
+          if (e?.restingKcal case final k?) 'bmr_kcal': k.round(),
         },
       );
       if (mounted) Navigator.pop(context, r.weightKg);
@@ -604,8 +653,30 @@ class _WeighInSheetState extends State<_WeighInSheet> {
     final l = context.l10n;
     final theme = Theme.of(context);
     final r = _reading;
+    final e = _estimate;
+    final fat = r?.bodyFatPct ?? e?.bodyFatPct;
+    final bmi = r?.bmi ?? e?.bmi;
+    final values = <(String, String)>[
+      if (bmi != null) (l.bmi, bmi.toStringAsFixed(1)),
+      if (fat != null) (l.bodyFat, '${fat.toStringAsFixed(1)}%'),
+      if (e?.waterPct case final w?) (l.bodyWater, '${w.toStringAsFixed(1)}%'),
+      if (e?.muscleKg case final m?)
+        (l.muscleMass, '${m.toStringAsFixed(1)} kg'),
+      if (e?.restingKcal case final k?)
+        (l.restingEnergy, '${k.round()} kcal'),
+    ];
+    final String? hint;
+    if (r == null || widget.vault == null) {
+      hint = null;
+    } else if (!_profile.canEstimateComposition) {
+      hint = null; // The button below says it.
+    } else if (r.bodyFatPct == null && e?.hasComposition != true) {
+      hint = l.devicesStandBarefoot;
+    } else {
+      hint = e?.hasComposition == true ? l.devicesEstimatesNote : null;
+    }
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -641,11 +712,38 @@ class _WeighInSheetState extends State<_WeighInSheet> {
                       ),
                     ),
             ),
-            if (r?.bodyFatPct case final fat?) ...[
+            if (values.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (label, value) in values)
+                    Chip(
+                      key: ValueKey('weigh_in_$label'),
+                      label: Text('$label ${ltr(value)}'),
+                    ),
+                ],
+              ),
+            ],
+            if (hint != null) ...[
               const SizedBox(height: 8),
-              Center(
-                child: Text(
-                    l.devicesBodyFat(ltr('${fat.toStringAsFixed(1)}%'))),
+              Text(
+                hint,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.hintColor),
+              ),
+            ],
+            if (r != null &&
+                widget.vault != null &&
+                !_profile.canEstimateComposition) ...[
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: _editProfile,
+                icon: const Icon(Icons.person_outline),
+                label: Text(l.devicesAddBodyProfile),
               ),
             ],
             const SizedBox(height: 24),
