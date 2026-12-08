@@ -97,19 +97,58 @@ class HealthService {
     HealthDataType.SLEEP_SESSION,
   };
 
+  /// Water records of the last [days] days, this app's own included, for
+  /// [waterByDay].
+  Future<List<HealthDataPoint>> fetchWaterHistory({int days = 30}) async {
+    final now = DateTime.now();
+    return _health.getHealthDataFromTypes(
+      types: const [HealthDataType.WATER],
+      startTime: DateTime(now.year, now.month, now.day - days),
+      endTime: now,
+    );
+  }
+
   /// This app's package / bundle id, as Health Connect and HealthKit report
   /// the source of records it wrote.
   static const ownSourceId = 'dev.sagron.zerotrustfitness';
 
-  /// Drops records this app wrote (workouts copied by Health write-back):
-  /// the vault already has them, so reading them back would count their
-  /// Heart Points twice.
+  /// Whether this app wrote [p]. Health Connect names the writing app in
+  /// the source id for workouts only; for every other record (water) the
+  /// id is empty and the package is in the source name.
+  static bool isOwnRecord(HealthDataPoint p) =>
+      p.sourceId == ownSourceId || p.sourceName == ownSourceId;
+
+  /// Drops records this app wrote (workouts and water copied by Health
+  /// write-back): the vault already has them, so reading them back would
+  /// count them twice.
   static List<HealthDataPoint> withoutOwnRecords(
           List<HealthDataPoint> points) =>
       [
         for (final p in points)
-          if (p.sourceId != ownSourceId) p,
+          if (!isOwnRecord(p)) p,
       ];
+
+  /// Litres of water per local day (`yyyy-MM-dd`) among [points], split
+  /// into what this app wrote and what other apps wrote.
+  static Map<String, ({double own, double other})> waterByDay(
+      Iterable<HealthDataPoint> points) {
+    final days = <String, ({double own, double other})>{};
+    for (final p in points) {
+      if (p.type != HealthDataType.WATER) continue;
+      final value = p.value;
+      if (value is! NumericHealthValue) continue;
+      final liters = value.numericValue.toDouble();
+      final d = p.dateFrom.toLocal();
+      final key = '${d.year.toString().padLeft(4, '0')}-'
+          '${d.month.toString().padLeft(2, '0')}-'
+          '${d.day.toString().padLeft(2, '0')}';
+      final have = days[key] ?? (own: 0.0, other: 0.0);
+      days[key] = isOwnRecord(p)
+          ? (own: have.own + liters, other: have.other)
+          : (own: have.own, other: have.other + liters);
+    }
+    return days;
+  }
 
   /// When the latest water among [points] was drunk; null when they hold
   /// none.

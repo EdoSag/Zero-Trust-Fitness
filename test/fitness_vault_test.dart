@@ -60,6 +60,51 @@ void main() {
       expect(m['sleep_asleep_min'], 420);
     });
 
+    test('water this app copied to Health Connect is taken back out',
+        () async {
+      final v = testVault();
+      const day = '2026-12-08';
+      await v.addWater(day, 1.25);
+      // Read back as if another app had reported it: counted twice.
+      await v.syncFromHealthConnect(dateKey: day, hcMetrics: {'water_l': 1.25});
+      expect((await v.waterFor(day)).total, 2.5);
+
+      expect(
+        await v.dropOwnWaterFromHealth(dateKey: day, own: 1.25, other: 0),
+        isTrue,
+      );
+      final water = await v.waterFor(day);
+      expect(water.total, 1.25);
+      expect(water.logged, 1.25);
+      expect(water.health, 0);
+      // Nothing left to take out.
+      expect(
+        await v.dropOwnWaterFromHealth(dateKey: day, own: 1.25, other: 0),
+        isFalse,
+      );
+    });
+
+    test('water from other apps stays when the own copy is taken out',
+        () async {
+      final v = testVault();
+      const day = '2026-12-07';
+      await v.addWater(day, 0.5);
+      await v.syncFromHealthConnect(dateKey: day, hcMetrics: {'water_l': 1.3});
+      await v.dropOwnWaterFromHealth(dateKey: day, own: 0.5, other: 0.8);
+      final water = await v.waterFor(day);
+      expect(water.health, closeTo(0.8, 1e-9));
+      expect(water.total, closeTo(1.3, 1e-9));
+
+      // A day holding more than this app's copy explains is left alone.
+      const other = '2026-12-06';
+      await v.syncFromHealthConnect(dateKey: other, hcMetrics: {'water_l': 2});
+      expect(
+        await v.dropOwnWaterFromHealth(dateKey: other, own: 0.5, other: 0.2),
+        isFalse,
+      );
+      expect((await v.waterFor(other)).total, 2);
+    });
+
     test('raiseHealthConnectTotals never lowers a day', () async {
       final v = testVault();
       await v.upsertDailyMetrics(
