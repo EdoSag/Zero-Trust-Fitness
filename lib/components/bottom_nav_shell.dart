@@ -315,12 +315,15 @@ class _BottomNavShellState extends ConsumerState<BottomNavShell>
     }
   }
 
-  /// Once per install: days saved while water copied to Health Connect was
+  /// Once per vault: days saved while water copied to Health Connect was
   /// read back as another app's hold it twice. Takes that copy out of the
   /// last 30 days. Tried again on the next load when the read fails.
   Future<void> _repairDoubledWater(FitnessVault vault) async {
-    const key = 'water_double_count_repaired';
     try {
+      // Per vault: a no-account vault and the account signed in to later
+      // each get their own repair.
+      final key =
+          'water_double_count_repaired_${await vault.idFor('water-repair')}';
       final prefs = await SharedPreferences.getInstance();
       if (prefs.getBool(key) ?? false) return;
       final byDay =
