@@ -315,10 +315,29 @@ class FitnessVault {
   // ---------------------------------------------------------------------------
 
   /// The opaque item id for a [name] such as `day:2026-11-09`.
-  Future<String> idFor(String name) async {
+  Future<String> idFor(String name) => idWith(_idKey, name);
+
+  /// The opaque item id for [name] under [idKey] (see [deriveIdKey]).
+  static Future<String> idWith(SecretKey idKey, String name) async {
     final mac =
-        await Hmac.sha256().calculateMac(utf8.encode(name), secretKey: _idKey);
+        await Hmac.sha256().calculateMac(utf8.encode(name), secretKey: idKey);
     return _hex(mac.bytes.sublist(0, 16));
+  }
+
+  /// The name the id of an item that is one per name (a day, a medal, a
+  /// goal) is made from, read back from its [json]; null for other items.
+  static String? idNameOf(Map<String, Object?> json) {
+    String? field(String key) => switch (json[key]) {
+          final String v when v.isNotEmpty => v,
+          _ => null,
+        };
+    final name = switch (json[ZtCollection.kindKey]) {
+      'day' => field('date'),
+      'achievement' => field('achievementId'),
+      'goal' => field('metricKey'),
+      _ => null,
+    };
+    return name == null ? null : '${json[ZtCollection.kindKey]}:$name';
   }
 
   /// A fresh random id, for items with no natural name.
