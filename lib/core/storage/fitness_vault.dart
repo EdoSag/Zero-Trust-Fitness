@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
+import 'package:zerotrust_fitness/features/devices/body_composition.dart';
 import 'package:zerotrust_fitness/heart_point_calculator.dart';
 
 /// Writes an item so it is synced to the account's other devices. In the app
@@ -279,6 +280,13 @@ class FitnessVault {
       'createdAt': t.createdAt.toUtc().toIso8601String(),
     },
     idOf: (t) => t.id,
+  );
+
+  static final _profile = ZtCollection<BodyProfile>(
+    kind: 'profile',
+    fromJson: (id, json, _) => BodyProfile.fromJson(json),
+    toJson: (p) => p.toJson(),
+    idOf: (p) => throw UnsupportedError('the profile id is derived'),
   );
 
   static final meals = ZtCollection<FitnessMeal>(
@@ -936,6 +944,17 @@ class FitnessVault {
 
   Future<void> deleteGoal(String metricKey) async =>
       _writer.delete(await idFor('goal:$metricKey'));
+
+  // ---------------------------------------------------------------------------
+  // Body profile (height, birth year, sex: for BMI and body composition)
+  // ---------------------------------------------------------------------------
+
+  Future<BodyProfile> fetchBodyProfile() async =>
+      await _profile.get(store, await idFor('profile')) ??
+      const BodyProfile();
+
+  Future<void> saveBodyProfile(BodyProfile profile) async =>
+      _put(_profile, await idFor('profile'), profile);
 
   // ---------------------------------------------------------------------------
   // Templates

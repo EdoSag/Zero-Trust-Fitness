@@ -2766,4 +2766,72 @@ class AppL10nHe extends AppL10n {
   String devicesWeightSaved(String weight) {
     return '$weight נשמר להיום.';
   }
+
+  @override
+  String get bmi => 'BMI';
+
+  @override
+  String get bodyWater => 'מים בגוף';
+
+  @override
+  String get muscleMass => 'שריר';
+
+  @override
+  String get restingEnergy => 'אנרגיה במנוחה';
+
+  @override
+  String get devicesStandBarefoot =>
+      'כדי למדוד שומן, מים ושריר, יש לעמוד יחפים עם כפות רגליים יבשות על משטחי המתכת.';
+
+  @override
+  String get devicesEstimatesNote =>
+      'שומן, מים, שריר ואנרגיה במנוחה הם הערכות לפי הגובה, הגיל, המין וקריאת המשקל. מתאימים בעיקר למעקב אחרי מגמה.';
+
+  @override
+  String get devicesAddBodyProfile =>
+      'הוספת גובה, שנת לידה ומין בשביל BMI והרכב גוף';
+
+  @override
+  String get bodyProfile => 'פרופיל גוף';
+
+  @override
+  String get bodyProfileSubtitle => 'גובה, שנת לידה ומין, בשביל BMI והרכב גוף';
+
+  @override
+  String get bodyProfileLocked => 'יש לפתוח את הכספת כדי לערוך את פרופיל הגוף.';
+
+  @override
+  String get bodyProfileIntro =>
+      'משקל חכם מודד את המשקל, ודרך כפות הרגליים גם התנגדות חשמלית קטנה. בעזרת הפרטים האלה Fitness מחשבת BMI ומעריכה שומן, מים, שריר ואנרגיה במנוחה.';
+
+  @override
+  String get bodyProfileHeight => 'גובה';
+
+  @override
+  String get bodyProfileCm => 'ס״מ';
+
+  @override
+  String get bodyProfileHeightInvalid => 'יש להזין גובה בין 50 ל-250 ס״מ';
+
+  @override
+  String get bodyProfileBirthYear => 'שנת לידה';
+
+  @override
+  String get bodyProfileBirthYearInvalid => 'יש להזין שנת לידה אמיתית';
+
+  @override
+  String get bodyProfileSex => 'מין';
+
+  @override
+  String get bodyProfileMale => 'זכר';
+
+  @override
+  String get bodyProfileFemale => 'נקבה';
+
+  @override
+  String get bodyProfileSexHint => 'נוסחאות הרכב הגוף שונות לגברים ולנשים.';
+
+  @override
+  String get bodyProfilePrivate =>
+      'נשמר מוצפן בכספת, כמו שאר נתוני הבריאות שלך.';
 }

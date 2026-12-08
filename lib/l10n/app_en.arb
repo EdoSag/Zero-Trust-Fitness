@@ -1645,5 +1645,26 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bmi": "BMI",
+  "bodyWater": "Body water",
+  "muscleMass": "Muscle",
+  "restingEnergy": "Resting energy",
+  "devicesStandBarefoot": "Stand barefoot with dry feet on the metal pads for body fat, water and muscle.",
+  "devicesEstimatesNote": "Body fat, water, muscle and resting energy are estimates from your height, age, sex and the scale's reading. Best for following a trend.",
+  "devicesAddBodyProfile": "Add height, birth year and sex for BMI and body composition",
+  "bodyProfile": "Body profile",
+  "bodyProfileSubtitle": "Height, birth year and sex, for BMI and body composition",
+  "bodyProfileLocked": "Unlock your vault to edit your body profile.",
+  "bodyProfileIntro": "Scales measure your weight and, through your feet, a small electrical resistance. With these details Fitness works out your BMI and estimates body fat, water, muscle and resting energy.",
+  "bodyProfileHeight": "Height",
+  "bodyProfileCm": "cm",
+  "bodyProfileHeightInvalid": "Enter a height between 50 and 250 cm",
+  "bodyProfileBirthYear": "Birth year",
+  "bodyProfileBirthYearInvalid": "Enter a real birth year",
+  "bodyProfileSex": "Sex",
+  "bodyProfileMale": "Male",
+  "bodyProfileFemale": "Female",
+  "bodyProfileSexHint": "The body composition equations differ for men and women.",
+  "bodyProfilePrivate": "Kept encrypted in your vault, like the rest of your health data."
 }

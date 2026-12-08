@@ -2790,4 +2790,75 @@ class AppL10nEn extends AppL10n {
   String devicesWeightSaved(String weight) {
     return 'Saved $weight to today.';
   }
+
+  @override
+  String get bmi => 'BMI';
+
+  @override
+  String get bodyWater => 'Body water';
+
+  @override
+  String get muscleMass => 'Muscle';
+
+  @override
+  String get restingEnergy => 'Resting energy';
+
+  @override
+  String get devicesStandBarefoot =>
+      'Stand barefoot with dry feet on the metal pads for body fat, water and muscle.';
+
+  @override
+  String get devicesEstimatesNote =>
+      'Body fat, water, muscle and resting energy are estimates from your height, age, sex and the scale\'s reading. Best for following a trend.';
+
+  @override
+  String get devicesAddBodyProfile =>
+      'Add height, birth year and sex for BMI and body composition';
+
+  @override
+  String get bodyProfile => 'Body profile';
+
+  @override
+  String get bodyProfileSubtitle =>
+      'Height, birth year and sex, for BMI and body composition';
+
+  @override
+  String get bodyProfileLocked =>
+      'Unlock your vault to edit your body profile.';
+
+  @override
+  String get bodyProfileIntro =>
+      'Scales measure your weight and, through your feet, a small electrical resistance. With these details Fitness works out your BMI and estimates body fat, water, muscle and resting energy.';
+
+  @override
+  String get bodyProfileHeight => 'Height';
+
+  @override
+  String get bodyProfileCm => 'cm';
+
+  @override
+  String get bodyProfileHeightInvalid => 'Enter a height between 50 and 250 cm';
+
+  @override
+  String get bodyProfileBirthYear => 'Birth year';
+
+  @override
+  String get bodyProfileBirthYearInvalid => 'Enter a real birth year';
+
+  @override
+  String get bodyProfileSex => 'Sex';
+
+  @override
+  String get bodyProfileMale => 'Male';
+
+  @override
+  String get bodyProfileFemale => 'Female';
+
+  @override
+  String get bodyProfileSexHint =>
+      'The body composition equations differ for men and women.';
+
+  @override
+  String get bodyProfilePrivate =>
+      'Kept encrypted in your vault, like the rest of your health data.';
 }
