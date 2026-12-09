@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:zerotrust_fitness/features/devices/heart_rate_monitor.dart';
 import 'package:zerotrust_fitness/l10n/l10n.dart';
@@ -20,27 +22,37 @@ class _PulseSheetState extends State<PulseSheet> {
   static const _window = Duration(seconds: 30);
 
   final List<(DateTime, int)> _readings = [];
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
     widget.monitor.state.addListener(_onState);
     widget.monitor.acquire(_holder);
+    // The pulse is taken once a second, not when it changes: a steady
+    // sensor sends the same number again and again, and old readings
+    // have to drop out of the average either way.
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _sample());
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     widget.monitor.state.removeListener(_onState);
     widget.monitor.release(_holder);
     super.dispose();
   }
 
   void _onState() {
+    if (mounted) setState(() {});
+  }
+
+  void _sample() {
     if (!mounted) return;
     final now = widget.clock();
-    final bpm = widget.monitor.state.value.bpm;
+    final hr = widget.monitor.state.value;
     setState(() {
-      if (bpm != null) _readings.add((now, bpm));
+      if (hr.connected && hr.bpm != null) _readings.add((now, hr.bpm!));
       _readings.removeWhere((r) => now.difference(r.$1) > _window);
     });
   }

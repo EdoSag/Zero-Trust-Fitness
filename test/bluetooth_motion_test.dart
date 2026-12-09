@@ -279,13 +279,11 @@ void main() {
       r.sample(at(0), active: true);
       for (var s = 1; s <= 10; s++) {
         r.sample(at(s),
-            active: true, cadence: 90, cadenceUnit: 'rpm', watts: 200,
-            speedMps: 8);
+            active: true, cadenceRpm: 90, watts: 200, wheelSpeedMps: 8);
       }
       for (var s = 11; s <= 20; s++) {
         r.sample(at(s),
-            active: true, cadence: 0, cadenceUnit: 'rpm', watts: 0,
-            speedMps: 8);
+            active: true, cadenceRpm: 0, watts: 0, wheelSpeedMps: 8);
       }
       final m = r.finish();
       expect(m.avgCadence, 90);
@@ -302,6 +300,31 @@ void main() {
         'max_power': 200,
         'sensor_distance_m': 160.0,
       });
+    });
+
+    test('a ride and a run are kept apart when both sensors are on', () {
+      final r = MotionRecorder();
+      r.sample(at(0), active: true);
+      for (var s = 1; s <= 10; s++) {
+        // The foot pod is moving; the bike's sensors are still.
+        r.sample(at(s),
+            active: true,
+            cadenceRpm: s <= 5 ? 90 : 0,
+            stepsPerMinute: 180,
+            watts: 150,
+            wheelSpeedMps: 0,
+            runSpeedMps: 3);
+      }
+      final run = r.finish(onFoot: true);
+      expect(run.avgCadence, 180);
+      expect(run.cadenceUnit, 'spm');
+      expect(run.avgPower, isNull);
+      expect(run.sensorDistanceM, closeTo(30, 1e-9));
+      final ride = r.finish();
+      expect(ride.avgCadence, 90);
+      expect(ride.cadenceUnit, 'rpm');
+      expect(ride.avgPower, 150);
+      expect(ride.sensorDistanceM, isNull);
     });
 
     test('paused time and gaps are left out', () {
@@ -688,11 +711,12 @@ void main() {
         expectTappableOnScreen(tester, pulse);
         await tester.tap(pulse);
         await pumpFor(tester, 150);
-        await tester.runAsync(() async {
-          link.send('HR', BleUuids.heartRateMeasurement, [0x00, 60]);
-          await Future<void>.delayed(const Duration(milliseconds: 20));
-          link.send('HR', BleUuids.heartRateMeasurement, [0x00, 64]);
-        });
+        // Taken once a second: one second at 60, one at 64.
+        await tester.runAsync(() async =>
+            link.send('HR', BleUuids.heartRateMeasurement, [0x00, 60]));
+        await pumpFor(tester);
+        await tester.runAsync(() async =>
+            link.send('HR', BleUuids.heartRateMeasurement, [0x00, 64]));
         await pumpFor(tester);
         final usePulse = find.widgetWithText(
             FilledButton, l.devicesUsePulseValue(ltr(l.devicesBpm(62))));

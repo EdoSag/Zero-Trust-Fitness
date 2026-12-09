@@ -197,7 +197,9 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
           _intensityForActivity(_activityType)),
     );
     _heartRate.release(_hrHolder);
-    final motion = _motion.endRecording();
+    final motion = _motion.endRecording(
+      onFoot: const {'Running', 'Walking', 'Hiking'}.contains(_activityType),
+    );
     _motion.release(_hrHolder);
     if (!mounted) return;
     if (result == null || !save) {

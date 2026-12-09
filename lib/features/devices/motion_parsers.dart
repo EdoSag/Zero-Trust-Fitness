@@ -256,14 +256,29 @@ class MotionSummary {
       };
 }
 
+/// A time-weighted average and maximum.
+class _Tally {
+  double sum = 0, seconds = 0, max = 0;
+
+  void add(double value, double dt) {
+    sum += value * dt;
+    seconds += dt;
+    if (value > max) max = value;
+  }
+
+  bool get any => seconds > 0;
+  int get average => (sum / seconds).round();
+}
+
 /// Adds up sensor readings during a workout. Each value is weighted by
 /// the time until the next one, so a sensor that sends four times a second
 /// doesn't outweigh one that sends once.
+///
+/// Pedal turns and steps are kept apart (a bike sensor and a foot pod can
+/// both be connected): the workout gets the ones that fit its activity.
 class MotionRecorder {
-  double _cadenceSum = 0, _cadenceSeconds = 0, _cadenceMax = 0;
-  double _powerSum = 0, _powerSeconds = 0, _powerMax = 0;
-  double _distance = 0;
-  String? _cadenceUnit;
+  final _pedal = _Tally(), _steps = _Tally(), _power = _Tally();
+  double _wheelDistance = 0, _runDistance = 0;
   DateTime? _last;
 
   /// Takes the readings that held since the last call. [active] is false
@@ -271,37 +286,44 @@ class MotionRecorder {
   void sample(
     DateTime now, {
     required bool active,
-    double? cadence,
-    String? cadenceUnit,
+    double? cadenceRpm,
+    double? stepsPerMinute,
     int? watts,
-    double? speedMps,
+    double? wheelSpeedMps,
+    double? runSpeedMps,
   }) {
     final last = _last;
     _last = now;
     if (last == null || !active) return;
     final dt = now.difference(last).inMilliseconds / 1000;
     if (dt <= 0 || dt > 10) return; // A gap: the sensor was away.
-    if (cadence != null && cadence > 0) {
-      _cadenceSum += cadence * dt;
-      _cadenceSeconds += dt;
-      if (cadence > _cadenceMax) _cadenceMax = cadence;
-      _cadenceUnit = cadenceUnit ?? _cadenceUnit;
+    if (cadenceRpm != null && cadenceRpm > 0) _pedal.add(cadenceRpm, dt);
+    if (stepsPerMinute != null && stepsPerMinute > 0) {
+      _steps.add(stepsPerMinute, dt);
     }
-    if (watts != null) {
-      _powerSum += watts * dt;
-      _powerSeconds += dt;
-      if (watts > _powerMax) _powerMax = watts.toDouble();
+    if (watts != null) _power.add(watts.toDouble(), dt);
+    if (wheelSpeedMps != null && wheelSpeedMps > 0) {
+      _wheelDistance += wheelSpeedMps * dt;
     }
-    if (speedMps != null && speedMps > 0) _distance += speedMps * dt;
+    if (runSpeedMps != null && runSpeedMps > 0) {
+      _runDistance += runSpeedMps * dt;
+    }
   }
 
-  MotionSummary finish() => MotionSummary(
-        avgCadence:
-            _cadenceSeconds > 0 ? (_cadenceSum / _cadenceSeconds).round() : null,
-        maxCadence: _cadenceSeconds > 0 ? _cadenceMax.round() : null,
-        cadenceUnit: _cadenceUnit,
-        avgPower: _powerSeconds > 0 ? (_powerSum / _powerSeconds).round() : null,
-        maxPower: _powerSeconds > 0 ? _powerMax.round() : null,
-        sensorDistanceM: _distance > 0 ? _distance : null,
-      );
+  /// The summary for a workout on foot ([onFoot]: steps and the foot
+  /// pod's distance) or on wheels (pedal turns, power, the wheel's
+  /// distance). A sensor of the other kind that happened to be connected
+  /// is left out.
+  MotionSummary finish({bool onFoot = false}) {
+    final cadence = onFoot ? _steps : _pedal;
+    final distance = onFoot ? _runDistance : _wheelDistance;
+    return MotionSummary(
+      avgCadence: cadence.any ? cadence.average : null,
+      maxCadence: cadence.any ? cadence.max.round() : null,
+      cadenceUnit: onFoot ? 'spm' : 'rpm',
+      avgPower: !onFoot && _power.any ? _power.average : null,
+      maxPower: !onFoot && _power.any ? _power.max.round() : null,
+      sensorDistanceM: distance > 0 ? distance : null,
+    );
+  }
 }

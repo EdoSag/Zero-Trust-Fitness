@@ -141,13 +141,15 @@ class MotionSensors {
     _recorder ??= MotionRecorder();
   }
 
-  /// Ends the recording; null when no sensor sent anything.
-  MotionSummary? endRecording() {
+  /// Ends the recording; null when no sensor for this kind of workout
+  /// sent anything. [onFoot]: a run, walk or hike (steps from the foot
+  /// pod) rather than a ride (pedal turns, power, the wheel).
+  MotionSummary? endRecording({bool onFoot = false}) {
     final recorder = _recorder;
     _recorder = null;
     _recordingActive = null;
     if (recorder == null) return null;
-    final summary = recorder.finish();
+    final summary = recorder.finish(onFoot: onFoot);
     return summary.isEmpty ? null : summary;
   }
 
@@ -342,10 +344,11 @@ class MotionSensors {
     _recorder?.sample(
       now,
       active: _recordingActive?.call() ?? true,
-      cadence: s.cadenceRpm?.toDouble() ?? s.stepsPerMinute?.toDouble(),
-      cadenceUnit: s.cadenceRpm != null ? 'rpm' : 'spm',
+      cadenceRpm: s.cadenceRpm?.toDouble(),
+      stepsPerMinute: s.stepsPerMinute?.toDouble(),
       watts: s.watts,
-      speedMps: s.wheelSpeedMps ?? s.runSpeedMps,
+      wheelSpeedMps: s.wheelSpeedMps,
+      runSpeedMps: s.runSpeedMps,
     );
   }
 
