@@ -498,6 +498,14 @@ class _JournalPageState extends State<JournalPage> {
                   _stat(ctx, context.l10n.avgHeartRate, '${hr.toInt()} bpm'),
                 if (w.data['max_hr'] case final num hr)
                   _stat(ctx, context.l10n.maxHeartRate, '${hr.toInt()} bpm'),
+                if (w.data['avg_cadence'] case final num c)
+                  _stat(ctx, context.l10n.avgCadence, _cadence(context, w.data, c)),
+                if (w.data['max_cadence'] case final num c)
+                  _stat(ctx, context.l10n.maxCadence, _cadence(context, w.data, c)),
+                if (w.data['avg_power'] case final num p)
+                  _stat(ctx, context.l10n.avgPower, context.l10n.devicesWatts(p.toInt())),
+                if (w.data['max_power'] case final num p)
+                  _stat(ctx, context.l10n.maxPower, context.l10n.devicesWatts(p.toInt())),
                 if (w.data['calories'] case final num kcal)
                   _stat(ctx, context.l10n.calories, '${kcal.toInt()} kcal'),
                 _stat(ctx, context.l10n.heartPoints,
@@ -568,6 +576,12 @@ class _JournalPageState extends State<JournalPage> {
             if (l is Map) l.map((k, v) => MapEntry(k.toString(), v)),
         ]
       : const [];
+
+  /// Pedal turns for a ride, steps for a run.
+  String _cadence(BuildContext context, Map<String, dynamic> data, num c) =>
+      data['cadence_unit'] == 'spm'
+          ? context.l10n.devicesSpm(c.toInt())
+          : context.l10n.devicesRpm(c.toInt());
 
   Widget _stat(BuildContext ctx, String label, String value) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,

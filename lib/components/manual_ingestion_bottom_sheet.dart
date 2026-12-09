@@ -6,8 +6,15 @@ import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
 import 'package:zerotrust_fitness/core/storage/fitness_vault.dart';
 import 'package:zerotrust_fitness/features/achievements/domain/achievement_service.dart';
+import 'package:zerotrust_fitness/features/devices/ble_link.dart';
+import 'package:zerotrust_fitness/features/devices/device_store.dart';
+import 'package:zerotrust_fitness/features/devices/heart_rate_monitor.dart';
+import 'package:zerotrust_fitness/features/devices/pulse_sheet.dart';
+import 'package:zerotrust_fitness/features/devices/scale_reader.dart';
+import 'package:zerotrust_fitness/features/devices/weigh_in_sheet.dart';
 import 'package:zerotrust_fitness/heart_point_calculator.dart';
 import 'package:zerotrust_fitness/l10n/l10n.dart';
+import 'package:zerotrust_fitness/pages/devices_page.dart';
 
 // Metric definitions mirrored from dashboard to drive the metrics tab UI.
 class _MetricSpec {
@@ -234,9 +241,18 @@ class ManualIngestionBottomSheet extends StatefulWidget {
     this.initialIntensity,
     this.initialTimestamp,
     this.onWorkoutSaved,
+    this.link = const UniversalBleLink(),
+    this.deviceStore = const DeviceStore(),
+    this.heartRate,
   });
 
   final FitnessVault? vault;
+
+  /// Bluetooth, the remembered devices and the heart rate sensor, for
+  /// taking a measurement straight from a device. Tests pass their own.
+  final BleLink link;
+  final DeviceStore deviceStore;
+  final HeartRateMonitor? heartRate;
 
   /// Called with the workout's id after it is saved (Health Connect
   /// write-back uses it).
@@ -272,6 +288,14 @@ class _ManualIngestionBottomSheetState
   bool _isSaving = false;
   List<_TemplateData> _availableTemplates = [];
 
+  /// The remembered Bluetooth devices a measurement can come from.
+  List<SavedDevice> _devices = const [];
+
+  /// Values a scale gave that have no field here (body water, muscle,
+  /// resting energy). Saved with the weight they came with.
+  Map<String, num> _scaleExtras = const {};
+  String? _scaleWeightText;
+
   @override
   void initState() {
     super.initState();
@@ -296,6 +320,85 @@ class _ManualIngestionBottomSheetState
       _selectedDateTime = widget.initialTimestamp!;
     }
     _loadAvailableTemplates();
+    _loadDevices();
+  }
+
+  Future<void> _loadDevices() async {
+    final devices = await widget.deviceStore.load();
+    if (mounted) setState(() => _devices = devices);
+  }
+
+  String _deviceName(SavedDevice d) =>
+      d.name.isNotEmpty ? d.name : deviceKindLabel(context.l10n, d.kind);
+
+  Future<bool> _bluetoothReady() async {
+    // The device was added with the permission already given, so this
+    // rarely shows a prompt.
+    final ready = await widget.link.readiness(ask: true);
+    if (!mounted) return false;
+    if (ready == BleReadiness.ready) return true;
+    final l = context.l10n;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(switch (ready) {
+        BleReadiness.off => l.devicesBluetoothOff,
+        BleReadiness.denied => l.devicesBluetoothDenied,
+        _ => l.devicesBluetoothUnsupported,
+      }),
+    ));
+    return false;
+  }
+
+  /// Steps on the scale and fills the body fields with what it says.
+  Future<void> _weighIn(SavedDevice scale) async {
+    if (!await _bluetoothReady() || !mounted) return;
+    final values = await showModalBottomSheet<Map<String, num>>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => WeighInSheet(
+        scale: scale,
+        name: _deviceName(scale),
+        reader: ScaleReader(link: widget.link),
+        vault: widget.vault,
+        saveToToday: false,
+      ),
+    );
+    if (values == null || !mounted) return;
+    setState(() {
+      final extras = <String, num>{};
+      for (final e in values.entries) {
+        final field = _metricControllers[e.key];
+        if (field != null) {
+          field.text = '${e.value}';
+        } else {
+          extras[e.key] = e.value;
+        }
+      }
+      _scaleExtras = extras;
+      _scaleWeightText = _metricControllers['weight_kg']?.text;
+    });
+  }
+
+  /// Reads the pulse from the heart rate sensor into Resting HR.
+  Future<void> _measurePulse() async {
+    if (!await _bluetoothReady() || !mounted) return;
+    final bpm = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => PulseSheet(
+        monitor: widget.heartRate ?? HeartRateMonitor.instance,
+      ),
+    );
+    if (bpm == null || !mounted) return;
+    setState(() => _metricControllers['resting_hr_bpm_avg']?.text = '$bpm');
+  }
+
+  Future<void> _openDevices() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const DevicesPage()),
+    );
+    if (mounted) await _loadDevices();
   }
 
   @override
@@ -496,6 +599,12 @@ class _ManualIngestionBottomSheetState
           if (value != null && value >= 0) {
             incoming[entry.key] = value;
           }
+        }
+        // The scale's other values go with its weight, unless the weight
+        // was typed over afterwards.
+        if (_scaleExtras.isNotEmpty &&
+            _metricControllers['weight_kg']?.text == _scaleWeightText) {
+          incoming.addAll(_scaleExtras);
         }
         if (incoming.isNotEmpty) {
           await vault.mergeDailyMetrics(
@@ -862,13 +971,64 @@ class _ManualIngestionBottomSheetState
 
   Widget _buildHealthMetricsTab(
       ThemeData theme, ScrollController scrollController) {
+    final l = context.l10n;
+    final scales = _devices.where((d) => d.kind.isScale).toList();
+    final straps =
+        _devices.where((d) => d.kind == DeviceKind.heartRate).toList();
+    final noDevice = scales.isEmpty && straps.isEmpty;
+    bool has(List<_MetricSpec> specs, String key) =>
+        specs.any((s) => s.key == key);
+    // A section a remembered device can fill comes first, with the button
+    // to take the measurement right above the fields it fills.
+    bool fromScale(List<_MetricSpec> specs) =>
+        scales.isNotEmpty && has(specs, 'weight_kg');
+    bool fromStrap(List<_MetricSpec> specs) =>
+        straps.isNotEmpty && has(specs, 'resting_hr_bpm_avg');
+    final sections = [
+      ..._metricSections.entries.where((e) => fromScale(e.value)),
+      ..._metricSections.entries
+          .where((e) => fromStrap(e.value) && !fromScale(e.value)),
+      ..._metricSections.entries
+          .where((e) => !fromScale(e.value) && !fromStrap(e.value)),
+    ];
     return ListView(
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
       children: [
-        for (final section in _metricSections.entries) ...[
+        if (noDevice) ...[
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('use_bluetooth_device'),
+              onPressed: _openDevices,
+              icon: const Icon(Icons.bluetooth),
+              label: Text(l.devicesUseBluetooth),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        for (final section in sections) ...[
           _buildSectionHeader(theme, section.key),
           const SizedBox(height: 10),
+          if (has(section.value, 'weight_kg'))
+            for (final d in scales) ...[
+              OutlinedButton.icon(
+                key: ValueKey('weigh_in_${d.id}'),
+                onPressed: () => _weighIn(d),
+                icon: const Icon(Icons.monitor_weight_outlined),
+                label: Text(l.devicesWeighInWith(_deviceName(d))),
+              ),
+              const SizedBox(height: 12),
+            ],
+          if (has(section.value, 'resting_hr_bpm_avg') && straps.isNotEmpty) ...[
+            OutlinedButton.icon(
+              key: const ValueKey('measure_pulse'),
+              onPressed: _measurePulse,
+              icon: const Icon(Icons.favorite_border),
+              label: Text(l.devicesMeasureWith(_deviceName(straps.first))),
+            ),
+            const SizedBox(height: 12),
+          ],
           for (final spec in section.value) ...[
             _buildMetricField(theme, spec),
             const SizedBox(height: 12),

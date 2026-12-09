@@ -4540,7 +4540,7 @@ abstract class AppL10n {
   /// No description provided for @devicesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Heart rate sensors and scales over Bluetooth'**
+  /// **'Heart rate, scales, bike and run sensors over Bluetooth'**
   String get devicesSubtitle;
 
   /// No description provided for @devicesIntro.
@@ -4549,28 +4549,10 @@ abstract class AppL10n {
   /// **'Fitness reads Bluetooth sensors directly, with the standard profiles. No other app and no cloud is involved.'**
   String get devicesIntro;
 
-  /// No description provided for @devicesHeartRateSensors.
-  ///
-  /// In en, this message translates to:
-  /// **'Heart rate sensors'**
-  String get devicesHeartRateSensors;
-
-  /// No description provided for @devicesNoneYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No sensor added yet. Chest straps, arm bands and watches that can broadcast heart rate all work.'**
-  String get devicesNoneYet;
-
-  /// No description provided for @devicesAddHeartRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a heart rate sensor'**
-  String get devicesAddHeartRate;
-
   /// No description provided for @devicesPrivacyNote.
   ///
   /// In en, this message translates to:
-  /// **'During a GPS workout the sensor shows your heart rate live. The average, the highest and your Heart Points are saved with the workout. A weight from the scale is saved to today once you confirm it. All of it is encrypted like everything else, and the list of devices stays on this phone.'**
+  /// **'During a GPS workout the sensors show your heart rate, cadence and power live. The averages, the highest values and your Heart Points are saved with the workout. A weight from the scale is saved once you confirm it. All of it is encrypted like everything else, and the list of devices stays on this phone.'**
   String get devicesPrivacyNote;
 
   /// No description provided for @devicesBluetoothOff.
@@ -4600,7 +4582,7 @@ abstract class AppL10n {
   /// No description provided for @devicesForgetBody.
   ///
   /// In en, this message translates to:
-  /// **'Fitness stops connecting to it. Workouts already saved keep their heart rate.'**
+  /// **'Fitness stops connecting to it. Workouts and measurements already saved stay as they are.'**
   String get devicesForgetBody;
 
   /// No description provided for @devicesForget.
@@ -4645,36 +4627,6 @@ abstract class AppL10n {
   /// **'Battery {level}'**
   String devicesBattery(String level);
 
-  /// No description provided for @devicesLooking.
-  ///
-  /// In en, this message translates to:
-  /// **'Looking for sensors'**
-  String get devicesLooking;
-
-  /// No description provided for @devicesLookingHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Put the strap on so it wakes up. On a watch, turn on heart rate broadcast first.'**
-  String get devicesLookingHint;
-
-  /// No description provided for @devicesScales.
-  ///
-  /// In en, this message translates to:
-  /// **'Scales'**
-  String get devicesScales;
-
-  /// No description provided for @devicesNoScaleYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No scale added yet. Standard Bluetooth scales work, and so do the common scales that come with the OKOK app.'**
-  String get devicesNoScaleYet;
-
-  /// No description provided for @devicesAddScale.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a scale'**
-  String get devicesAddScale;
-
   /// No description provided for @devicesTapToWeighIn.
   ///
   /// In en, this message translates to:
@@ -4692,18 +4644,6 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Unnamed device'**
   String get devicesUnnamedDevice;
-
-  /// No description provided for @devicesLookingScales.
-  ///
-  /// In en, this message translates to:
-  /// **'Looking for scales'**
-  String get devicesLookingScales;
-
-  /// No description provided for @devicesLookingScalesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Step on the scale so it wakes up, and stay on it for a moment.'**
-  String get devicesLookingScalesHint;
 
   /// No description provided for @devicesShowEverything.
   ///
@@ -4890,6 +4830,180 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Kept encrypted in your vault, like the rest of your health data.'**
   String get bodyProfilePrivate;
+
+  /// No description provided for @devicesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No device added yet. Heart rate straps and watches that broadcast heart rate, Bluetooth scales, bike speed, cadence and power sensors, and running foot pods all work.'**
+  String get devicesEmpty;
+
+  /// No description provided for @devicesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a device'**
+  String get devicesAdd;
+
+  /// No description provided for @devicesLookingAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for devices'**
+  String get devicesLookingAll;
+
+  /// No description provided for @devicesLookingAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake the device up: put the strap on, step on the scale, turn the pedals or the wheel, or shake the foot pod. On a watch, turn on heart rate broadcast first.'**
+  String get devicesLookingAllHint;
+
+  /// No description provided for @devicesBikeSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike sensor'**
+  String get devicesBikeSensor;
+
+  /// No description provided for @devicesFootPod.
+  ///
+  /// In en, this message translates to:
+  /// **'Foot pod'**
+  String get devicesFootPod;
+
+  /// No description provided for @devicesRpm.
+  ///
+  /// In en, this message translates to:
+  /// **'{rpm} rpm'**
+  String devicesRpm(int rpm);
+
+  /// No description provided for @devicesSpm.
+  ///
+  /// In en, this message translates to:
+  /// **'{spm} steps/min'**
+  String devicesSpm(int spm);
+
+  /// No description provided for @devicesWatts.
+  ///
+  /// In en, this message translates to:
+  /// **'{watts} W'**
+  String devicesWatts(int watts);
+
+  /// No description provided for @devicesWheelSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Wheel size'**
+  String get devicesWheelSize;
+
+  /// No description provided for @devicesWheelSizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The wheel\'s circumference in millimetres, for speed and distance from the wheel sensor. A 700x25c road wheel is 2105, a 29 inch mountain bike wheel about 2290.'**
+  String get devicesWheelSizeHint;
+
+  /// No description provided for @devicesWheelSizeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Wheel {size}. Tap to change.'**
+  String devicesWheelSizeValue(String size);
+
+  /// No description provided for @devicesWeightReadyToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use these values, or step on again.'**
+  String get devicesWeightReadyToUse;
+
+  /// No description provided for @devicesUseValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Use these values'**
+  String get devicesUseValues;
+
+  /// No description provided for @devicesPulseLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for the sensor. Put it on so it wakes up.'**
+  String get devicesPulseLooking;
+
+  /// No description provided for @devicesPulseWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected. Waiting for your pulse…'**
+  String get devicesPulseWaiting;
+
+  /// No description provided for @devicesPulseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sit still for a minute for a resting value. The average of the last 30 seconds is used.'**
+  String get devicesPulseHint;
+
+  /// No description provided for @devicesUsePulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this value'**
+  String get devicesUsePulse;
+
+  /// No description provided for @devicesUsePulseValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {value}'**
+  String devicesUsePulseValue(String value);
+
+  /// No description provided for @devicesWeighInWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh in with {name}'**
+  String devicesWeighInWith(String name);
+
+  /// No description provided for @devicesMeasureWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure with {name}'**
+  String devicesMeasureWith(String name);
+
+  /// No description provided for @devicesUseBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a Bluetooth scale or sensor'**
+  String get devicesUseBluetooth;
+
+  /// No description provided for @devicesSensors.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensors'**
+  String get devicesSensors;
+
+  /// No description provided for @devicesSensorsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a heart rate strap, bike sensor or foot pod'**
+  String get devicesSensorsNone;
+
+  /// No description provided for @devicesSensorsSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for your sensors…'**
+  String get devicesSensorsSearching;
+
+  /// No description provided for @avgCadence.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg cadence'**
+  String get avgCadence;
+
+  /// No description provided for @maxCadence.
+  ///
+  /// In en, this message translates to:
+  /// **'Max cadence'**
+  String get maxCadence;
+
+  /// No description provided for @avgPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg power'**
+  String get avgPower;
+
+  /// No description provided for @maxPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Max power'**
+  String get maxPower;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

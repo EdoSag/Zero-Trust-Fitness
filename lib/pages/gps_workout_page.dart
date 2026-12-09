@@ -11,6 +11,8 @@ import 'package:zerotrust_fitness/app/vault_providers.dart';
 import 'package:zerotrust_fitness/core/storage/fitness_vault.dart';
 import 'package:zerotrust_fitness/core/utils/units_formatter.dart';
 import 'package:zerotrust_fitness/features/devices/heart_rate_monitor.dart';
+import 'package:zerotrust_fitness/features/devices/motion_sensors.dart';
+import 'package:zerotrust_fitness/pages/devices_page.dart';
 import 'package:zerotrust_fitness/features/health/domain/heart_points_engine.dart';
 import 'package:zerotrust_fitness/features/health/data/gps_tracking_service.dart';
 import 'package:zerotrust_fitness/features/health/data/workout_feedback.dart';
@@ -22,13 +24,17 @@ import 'package:zerotrust_fitness/l10n/l10n.dart';
 /// time, distance, pace and splits. Leaving the screen (or the vault
 /// locking) doesn't end the workout; opening it again picks it up.
 class GpsWorkoutPage extends ConsumerStatefulWidget {
-  const GpsWorkoutPage({super.key, this.onSaved, this.heartRate});
+  const GpsWorkoutPage({super.key, this.onSaved, this.heartRate, this.motion});
 
   /// After the workout is saved (Health Connect write-back uses it).
   final Future<void> Function(FitnessVault vault, String id)? onSaved;
 
   /// The Bluetooth heart rate sensor; defaults to the app-wide one.
   final HeartRateMonitor? heartRate;
+
+  /// The Bluetooth bike sensors and foot pod; defaults to the app-wide
+  /// ones.
+  final MotionSensors? motion;
 
   @override
   ConsumerState<GpsWorkoutPage> createState() => _GpsWorkoutPageState();
@@ -43,6 +49,7 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
   final GpsTrackingService _service = GpsTrackingService();
   late final HeartRateMonitor _heartRate =
       widget.heartRate ?? HeartRateMonitor.instance;
+  late final MotionSensors _motion = widget.motion ?? MotionSensors.instance;
   final MapController _mapController = MapController();
 
   StreamSubscription<GpsTrackingSnapshot>? _sub;
@@ -74,6 +81,7 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
     // Reach for a remembered heart rate sensor right away, so it is
     // usually connected by the time Start is pressed.
     _heartRate.acquire(_hrHolder);
+    _motion.acquire(_hrHolder);
     if (_service.isTracking) {
       _activityType = _service.activityType;
       _autoPause = _service.autoPauseEnabled;
@@ -117,7 +125,10 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
     _sub?.cancel();
     // Don't stop: only the Stop button ends a workout. The heart rate
     // sensor stays connected with it.
-    if (!_service.isTracking) _heartRate.release(_hrHolder);
+    if (!_service.isTracking) {
+      _heartRate.release(_hrHolder);
+      _motion.release(_hrHolder);
+    }
     super.dispose();
   }
 
@@ -136,6 +147,7 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
         splitMeters: _unitMeters,
       );
       _heartRate.beginRecording(isActive: () => !_service.isPaused);
+      _motion.beginRecording(isActive: () => !_service.isPaused);
       await VoiceCoach.instance.attach(_service);
       await WorkoutNotification.instance.start(_service);
       HapticFeedback.mediumImpact();
@@ -185,6 +197,8 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
           _intensityForActivity(_activityType)),
     );
     _heartRate.release(_hrHolder);
+    final motion = _motion.endRecording();
+    _motion.release(_hrHolder);
     if (!mounted) return;
     if (result == null || !save) {
       Navigator.of(context).pop();
@@ -222,6 +236,8 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
           'hr_by_minute': hr.byMinute,
           'hr_points': hr.heartPoints,
         },
+        // Cadence, power and the wheel's or foot pod's own distance.
+        ...?motion?.toWorkoutFields(),
       });
       await widget.onSaved?.call(vault, id);
       if (mounted) {
@@ -347,33 +363,7 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
                 _imperial ? context.l10n.cuesEveryMile : context.l10n.cuesEveryKm,
                 style: white70),
           ),
-          ValueListenableBuilder<HeartRateState>(
-            valueListenable: _heartRate.state,
-            builder: (context, hr, _) =>
-                hr.status == HeartRateLinkStatus.idle
-                    ? const SizedBox.shrink()
-                    : ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(
-                          hr.connected ? Icons.favorite : Icons.favorite_border,
-                          color: hr.connected ? Colors.redAccent : Colors.white54,
-                        ),
-                        title: Text(
-                          hr.deviceName == null || hr.deviceName!.isEmpty
-                              ? context.l10n.devicesUnnamedSensor
-                              : hr.deviceName!,
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                        subtitle: Text(
-                          !hr.connected
-                              ? context.l10n.devicesSearching
-                              : hr.bpm == null
-                                  ? context.l10n.devicesConnected
-                                  : ltr(context.l10n.devicesBpm(hr.bpm!)),
-                          style: white70,
-                        ),
-                      ),
-          ),
+          _sensorsTile(white70),
           const SizedBox(height: 8),
           Text(
             context.l10n.yourRouteStaysEncryptedIn,
@@ -405,6 +395,55 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
           ),
         ],
       ),
+    );
+  }
+
+  /// The Bluetooth sensors before the start: what is connected, and the
+  /// way to the Devices page (to add or check one) without leaving for
+  /// Settings.
+  Widget _sensorsTile(TextStyle white70) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([_heartRate.state, _motion.state]),
+      builder: (context, _) {
+        final l = context.l10n;
+        final hr = _heartRate.state.value;
+        final motion = _motion.state.value;
+        final wanted = hr.status != HeartRateLinkStatus.idle || motion.anyWanted;
+        final live = hr.connected || motion.anyConnected;
+        final readout = [
+          if (hr.connected)
+            hr.bpm == null ? l.devicesConnected : ltr(l.devicesBpm(hr.bpm!)),
+          ...motionReadout(l, motion),
+        ];
+        return ListTile(
+          key: const ValueKey('workout_sensors'),
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(
+            live ? Icons.bluetooth_connected : Icons.bluetooth,
+            color: live ? const Color(0xFF22C55E) : Colors.white54,
+          ),
+          title: Text(l.devicesSensors,
+              style: const TextStyle(color: Colors.white)),
+          subtitle: Text(
+            !wanted
+                ? l.devicesSensorsNone
+                : !live
+                    ? l.devicesSensorsSearching
+                    : readout.isEmpty
+                        ? l.devicesConnected
+                        : readout.join(' · '),
+            style: white70,
+          ),
+          trailing: const Icon(Icons.chevron_right, color: Colors.white54),
+          onTap: () async {
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const DevicesPage()),
+            );
+            _heartRate.refresh();
+            _motion.refresh();
+          },
+        );
+      },
     );
   }
 
@@ -466,6 +505,27 @@ class _GpsWorkoutPageState extends ConsumerState<GpsWorkoutPage> {
                             ],
                           ),
                         ),
+                ),
+                ValueListenableBuilder<MotionState>(
+                  valueListenable: _motion.state,
+                  builder: (context, motion, _) {
+                    final readout = motionReadout(context.l10n, motion);
+                    return readout.isEmpty
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              readout.join('   '),
+                              key: const ValueKey('workout_motion_readout'),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          );
+                  },
                 ),
                 const SizedBox(height: 16),
                 Row(
