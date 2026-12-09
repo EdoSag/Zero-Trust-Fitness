@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:zerotrust_fitness/features/devices/ble_link.dart';
+import 'package:zerotrust_fitness/features/devices/ble_parsers.dart';
 import 'package:zerotrust_fitness/features/devices/device_store.dart';
+import 'package:zerotrust_fitness/features/devices/motion_parsers.dart';
 import 'package:zerotrust_fitness/features/devices/scale_parsers.dart';
 
 /// What kind of scale a device seen while scanning is, or null when it
@@ -13,6 +15,24 @@ DeviceKind? scaleKindOf(BleSighting s) {
   if (s.services.contains(ScaleUuids.weightScaleService) ||
       s.services.contains(ScaleUuids.bodyCompositionService)) {
     return DeviceKind.scale;
+  }
+  return null;
+}
+
+/// What a device seen while scanning can be used for, or null when
+/// Fitness can't read it. A device that does several things is added for
+/// the first one here: scale, heart rate, bike, foot pod.
+DeviceKind? deviceKindOf(BleSighting s) {
+  if (scaleKindOf(s) case final scale?) return scale;
+  if (s.services.contains(BleUuids.heartRateService)) {
+    return DeviceKind.heartRate;
+  }
+  if (s.services.contains(MotionUuids.cyclingSpeedCadenceService) ||
+      s.services.contains(MotionUuids.cyclingPowerService)) {
+    return DeviceKind.bikeSensor;
+  }
+  if (s.services.contains(MotionUuids.runningSpeedCadenceService)) {
+    return DeviceKind.footPod;
   }
   return null;
 }

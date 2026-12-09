@@ -11,22 +11,51 @@ enum DeviceKind {
   scale,
 
   /// A scale that broadcasts its weighings the "OKOK" way.
-  okokScale;
+  okokScale,
+
+  /// A bike's speed, cadence or power sensor.
+  bikeSensor,
+
+  /// A running foot pod (pace and cadence).
+  footPod;
 
   bool get isScale => this == scale || this == okokScale;
+
+  /// Read during a workout by the bike and run sensor link.
+  bool get isMotion => this == bikeSensor || this == footPod;
 }
 
 /// A Bluetooth device the person added on the Devices page.
 @immutable
 class SavedDevice {
-  const SavedDevice({required this.id, required this.name, required this.kind});
+  const SavedDevice({
+    required this.id,
+    required this.name,
+    required this.kind,
+    this.wheelMm,
+  });
+
+  /// A common road wheel (700x25c), used until the person sets theirs.
+  static const defaultWheelMm = 2105;
 
   /// The address the phone knows the device by.
   final String id;
   final String name;
   final DeviceKind kind;
 
-  Map<String, Object?> toJson() => {'id': id, 'name': name, 'kind': kind.name};
+  /// Bike sensors: the wheel's circumference in millimetres, for speed
+  /// and distance from wheel turns.
+  final int? wheelMm;
+
+  SavedDevice withWheel(int mm) =>
+      SavedDevice(id: id, name: name, kind: kind, wheelMm: mm);
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'name': name,
+        'kind': kind.name,
+        if (wheelMm != null) 'wheel_mm': wheelMm,
+      };
 
   static SavedDevice? fromJson(Object? json) {
     if (json is! Map) return null;
@@ -35,7 +64,15 @@ class SavedDevice {
         .where((k) => k.name == json['kind'])
         .firstOrNull;
     if (id is! String || id.isEmpty || kind == null) return null;
-    return SavedDevice(id: id, name: '${json['name'] ?? ''}', kind: kind);
+    final wheel = json['wheel_mm'];
+    return SavedDevice(
+      id: id,
+      name: '${json['name'] ?? ''}',
+      kind: kind,
+      wheelMm: wheel is num && wheel >= 500 && wheel <= 4000
+          ? wheel.round()
+          : null,
+    );
   }
 
   @override
@@ -43,10 +80,11 @@ class SavedDevice {
       other is SavedDevice &&
       other.id == id &&
       other.name == name &&
-      other.kind == kind;
+      other.kind == kind &&
+      other.wheelMm == wheelMm;
 
   @override
-  int get hashCode => Object.hash(id, name, kind);
+  int get hashCode => Object.hash(id, name, kind, wheelMm);
 }
 
 /// The remembered devices. Kept on this phone only (a Bluetooth address
@@ -84,6 +122,15 @@ class DeviceStore {
       for (final d in await load())
         if (d.id != device.id) d,
       device,
+    ];
+    await _save(next);
+    return next;
+  }
+
+  /// Changes a remembered device in place (keeps the order).
+  Future<List<SavedDevice>> update(SavedDevice device) async {
+    final next = [
+      for (final d in await load()) d.id == device.id ? device : d,
     ];
     await _save(next);
     return next;

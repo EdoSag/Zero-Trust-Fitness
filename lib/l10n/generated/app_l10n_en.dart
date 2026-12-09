@@ -2657,25 +2657,16 @@ class AppL10nEn extends AppL10n {
   String get devices => 'Devices';
 
   @override
-  String get devicesSubtitle => 'Heart rate sensors and scales over Bluetooth';
+  String get devicesSubtitle =>
+      'Heart rate, scales, bike and run sensors over Bluetooth';
 
   @override
   String get devicesIntro =>
       'Fitness reads Bluetooth sensors directly, with the standard profiles. No other app and no cloud is involved.';
 
   @override
-  String get devicesHeartRateSensors => 'Heart rate sensors';
-
-  @override
-  String get devicesNoneYet =>
-      'No sensor added yet. Chest straps, arm bands and watches that can broadcast heart rate all work.';
-
-  @override
-  String get devicesAddHeartRate => 'Add a heart rate sensor';
-
-  @override
   String get devicesPrivacyNote =>
-      'During a GPS workout the sensor shows your heart rate live. The average, the highest and your Heart Points are saved with the workout. A weight from the scale is saved to today once you confirm it. All of it is encrypted like everything else, and the list of devices stays on this phone.';
+      'During a GPS workout the sensors show your heart rate, cadence and power live. The averages, the highest values and your Heart Points are saved with the workout. A weight from the scale is saved once you confirm it. All of it is encrypted like everything else, and the list of devices stays on this phone.';
 
   @override
   String get devicesBluetoothOff => 'Turn on Bluetooth, then try again.';
@@ -2695,7 +2686,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get devicesForgetBody =>
-      'Fitness stops connecting to it. Workouts already saved keep their heart rate.';
+      'Fitness stops connecting to it. Workouts and measurements already saved stay as they are.';
 
   @override
   String get devicesForget => 'Forget';
@@ -2723,23 +2714,6 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
-  String get devicesLooking => 'Looking for sensors';
-
-  @override
-  String get devicesLookingHint =>
-      'Put the strap on so it wakes up. On a watch, turn on heart rate broadcast first.';
-
-  @override
-  String get devicesScales => 'Scales';
-
-  @override
-  String get devicesNoScaleYet =>
-      'No scale added yet. Standard Bluetooth scales work, and so do the common scales that come with the OKOK app.';
-
-  @override
-  String get devicesAddScale => 'Add a scale';
-
-  @override
   String get devicesTapToWeighIn => 'Tap to weigh in';
 
   @override
@@ -2747,13 +2721,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get devicesUnnamedDevice => 'Unnamed device';
-
-  @override
-  String get devicesLookingScales => 'Looking for scales';
-
-  @override
-  String get devicesLookingScalesHint =>
-      'Step on the scale so it wakes up, and stay on it for a moment.';
 
   @override
   String get devicesShowEverything => 'Show every nearby device';
@@ -2861,4 +2828,111 @@ class AppL10nEn extends AppL10n {
   @override
   String get bodyProfilePrivate =>
       'Kept encrypted in your vault, like the rest of your health data.';
+
+  @override
+  String get devicesEmpty =>
+      'No device added yet. Heart rate straps and watches that broadcast heart rate, Bluetooth scales, bike speed, cadence and power sensors, and running foot pods all work.';
+
+  @override
+  String get devicesAdd => 'Add a device';
+
+  @override
+  String get devicesLookingAll => 'Looking for devices';
+
+  @override
+  String get devicesLookingAllHint =>
+      'Wake the device up: put the strap on, step on the scale, turn the pedals or the wheel, or shake the foot pod. On a watch, turn on heart rate broadcast first.';
+
+  @override
+  String get devicesBikeSensor => 'Bike sensor';
+
+  @override
+  String get devicesFootPod => 'Foot pod';
+
+  @override
+  String devicesRpm(int rpm) {
+    return '$rpm rpm';
+  }
+
+  @override
+  String devicesSpm(int spm) {
+    return '$spm steps/min';
+  }
+
+  @override
+  String devicesWatts(int watts) {
+    return '$watts W';
+  }
+
+  @override
+  String get devicesWheelSize => 'Wheel size';
+
+  @override
+  String get devicesWheelSizeHint =>
+      'The wheel\'s circumference in millimetres, for speed and distance from the wheel sensor. A 700x25c road wheel is 2105, a 29 inch mountain bike wheel about 2290.';
+
+  @override
+  String devicesWheelSizeValue(String size) {
+    return 'Wheel $size. Tap to change.';
+  }
+
+  @override
+  String get devicesWeightReadyToUse => 'Use these values, or step on again.';
+
+  @override
+  String get devicesUseValues => 'Use these values';
+
+  @override
+  String get devicesPulseLooking =>
+      'Looking for the sensor. Put it on so it wakes up.';
+
+  @override
+  String get devicesPulseWaiting => 'Connected. Waiting for your pulse…';
+
+  @override
+  String get devicesPulseHint =>
+      'Sit still for a minute for a resting value. The average of the last 30 seconds is used.';
+
+  @override
+  String get devicesUsePulse => 'Use this value';
+
+  @override
+  String devicesUsePulseValue(String value) {
+    return 'Use $value';
+  }
+
+  @override
+  String devicesWeighInWith(String name) {
+    return 'Weigh in with $name';
+  }
+
+  @override
+  String devicesMeasureWith(String name) {
+    return 'Measure with $name';
+  }
+
+  @override
+  String get devicesUseBluetooth => 'Use a Bluetooth scale or sensor';
+
+  @override
+  String get devicesSensors => 'Sensors';
+
+  @override
+  String get devicesSensorsNone =>
+      'Add a heart rate strap, bike sensor or foot pod';
+
+  @override
+  String get devicesSensorsSearching => 'Looking for your sensors…';
+
+  @override
+  String get avgCadence => 'Avg cadence';
+
+  @override
+  String get maxCadence => 'Max cadence';
+
+  @override
+  String get avgPower => 'Avg power';
+
+  @override
+  String get maxPower => 'Max power';
 }
