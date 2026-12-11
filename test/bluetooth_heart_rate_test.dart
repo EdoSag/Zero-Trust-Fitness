@@ -10,6 +10,7 @@ import 'package:zerotrust_fitness/features/devices/ble_link.dart';
 import 'package:zerotrust_fitness/features/devices/ble_parsers.dart';
 import 'package:zerotrust_fitness/features/devices/device_store.dart';
 import 'package:zerotrust_fitness/features/devices/heart_rate_monitor.dart';
+import 'package:zerotrust_fitness/features/devices/motion_sensors.dart';
 import 'package:zerotrust_fitness/features/health/domain/heart_points_engine.dart';
 import 'package:zerotrust_fitness/l10n/l10n.dart';
 import 'package:zerotrust_fitness/main.dart' show fitnessAppConfig;
@@ -460,7 +461,11 @@ void main() {
               ...ZtLanguages.delegates,
             ],
             supportedLocales: ZtLanguages.supported,
-            home: DevicesPage(monitor: monitor, link: link),
+            home: DevicesPage(
+              monitor: monitor,
+              motion: MotionSensors(link: link),
+              link: link,
+            ),
           ),
         );
 
@@ -481,18 +486,23 @@ void main() {
         await pumpFor(tester);
         final l = lookupAppL10n(Locale(language));
 
-        expect(find.text(l.devicesNoneYet), findsOneWidget);
-        final add = find.widgetWithText(FilledButton, l.devicesAddHeartRate);
+        expect(find.text(l.devicesEmpty), findsOneWidget);
+        final add = find.widgetWithText(FilledButton, l.devicesAdd);
         expectTappableOnScreen(tester, add);
         await tester.tap(add);
         await pumpFor(tester);
 
         // The prompt is asked for here, on the person's tap.
         expect(link.asked.last, isTrue);
-        expect(link.scannedFor, [BleUuids.heartRateService]);
-        expect(find.text(l.devicesLooking), findsOneWidget);
-        link.scanResults.add(
-            const BleSighting(id: 'AA:BB', name: 'Polar H10', rssi: -55));
+        // One scan for every kind of device: told apart by what they
+        // advertise.
+        expect(link.scannedFor, isEmpty);
+        expect(find.text(l.devicesLookingAll), findsOneWidget);
+        link.scanResults.add(BleSighting(
+            id: 'AA:BB',
+            name: 'Polar H10',
+            rssi: -55,
+            services: [BleUuids.heartRateService]));
         // A later packet without the name keeps the name.
         link.scanResults.add(const BleSighting(id: 'AA:BB', name: '', rssi: -57));
         await pumpFor(tester);
@@ -515,7 +525,7 @@ void main() {
         await tester.tap(find.widgetWithText(FilledButton, l.devicesForget));
         await pumpFor(tester);
         expect(await const DeviceStore().load(), isEmpty);
-        expect(find.text(l.devicesNoneYet), findsOneWidget);
+        expect(find.text(l.devicesEmpty), findsOneWidget);
         expect(link.disconnects, ['AA:BB']);
 
         await tester.pumpWidget(const SizedBox());
@@ -530,10 +540,10 @@ void main() {
       await tester.pumpWidget(page('en'));
       await pumpFor(tester);
       final l = lookupAppL10n(const Locale('en'));
-      await tester.tap(find.widgetWithText(FilledButton, l.devicesAddHeartRate));
+      await tester.tap(find.widgetWithText(FilledButton, l.devicesAdd));
       await pumpFor(tester);
       expect(find.text(l.devicesBluetoothOff), findsOneWidget);
-      expect(find.text(l.devicesLooking), findsNothing);
+      expect(find.text(l.devicesLookingAll), findsNothing);
       await tester.pumpWidget(const SizedBox());
       await pumpFor(tester);
       link.dispose();

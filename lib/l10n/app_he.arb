@@ -740,12 +740,9 @@
   "averageStages": "לילה ממוצע לפי שלבים",
   "sleepSourcesNote": "מ-Health Connect ומהלילות שהזנת ידנית. לילה נספר בבוקר שבו הוא מסתיים. הנתונים נקראים בטלפון הזה ונשמרים מוצפנים, כמו כל השאר.",
   "devices": "מכשירים",
-  "devicesSubtitle": "חיישני דופק ומשקלים ב-Bluetooth",
+  "devicesSubtitle": "דופק, משקלים, חיישני אופניים וריצה ב-Bluetooth",
   "devicesIntro": "Fitness קוראת חיישני Bluetooth ישירות, בפרופילים הסטנדרטיים. בלי אפליקציה אחרת ובלי ענן.",
-  "devicesHeartRateSensors": "חיישני דופק",
-  "devicesNoneYet": "עדיין לא נוסף חיישן. רצועות חזה, רצועות זרוע ושעונים שיכולים לשדר דופק מתאימים כולם.",
-  "devicesAddHeartRate": "הוספת חיישן דופק",
-  "devicesPrivacyNote": "באימון GPS החיישן מציג את הדופק בזמן אמת. הממוצע, הגבוה ביותר ונקודות הלב נשמרים עם האימון. משקל מהמשקל נשמר להיום אחרי שמאשרים אותו. הכול מוצפן כמו כל השאר, ורשימת המכשירים נשארת בטלפון הזה.",
+  "devicesPrivacyNote": "באימון GPS החיישנים מציגים דופק, קצב והספק בזמן אמת. הממוצעים, הערכים הגבוהים ביותר ונקודות הלב נשמרים עם האימון. משקל מהמשקל נשמר אחרי שמאשרים אותו. הכול מוצפן כמו כל השאר, ורשימת המכשירים נשארת בטלפון הזה.",
   "devicesBluetoothOff": "יש להפעיל Bluetooth ולנסות שוב.",
   "devicesBluetoothDenied": "ל-Fitness אין הרשאה להשתמש במכשירים קרובים. יש לאשר זאת בהגדרות הטלפון ולנסות שוב.",
   "devicesBluetoothUnsupported": "במכשיר הזה אין Bluetooth ש-Fitness יכולה להשתמש בו.",
@@ -757,7 +754,7 @@
       }
     }
   },
-  "devicesForgetBody": "Fitness תפסיק להתחבר אליו. אימונים שכבר נשמרו שומרים על הדופק שלהם.",
+  "devicesForgetBody": "Fitness תפסיק להתחבר אליו. אימונים ומדידות שכבר נשמרו נשארים כמו שהם.",
   "devicesForget": "לשכוח",
   "devicesUnnamedSensor": "חיישן דופק",
   "devicesNotConnected": "לא מחובר",
@@ -779,16 +776,9 @@
       }
     }
   },
-  "devicesLooking": "מחפש חיישנים",
-  "devicesLookingHint": "יש לענוד את הרצועה כדי שתתעורר. בשעון יש להפעיל קודם שידור דופק.",
-  "devicesScales": "משקלים",
-  "devicesNoScaleYet": "עדיין לא נוסף משקל. משקלי Bluetooth סטנדרטיים מתאימים, וגם המשקלים הנפוצים שמגיעים עם אפליקציית OKOK.",
-  "devicesAddScale": "הוספת משקל",
   "devicesTapToWeighIn": "להקיש כדי להישקל",
   "devicesUnnamedScale": "משקל",
   "devicesUnnamedDevice": "מכשיר ללא שם",
-  "devicesLookingScales": "מחפש משקלים",
-  "devicesLookingScalesHint": "יש לעלות על המשקל כדי שיתעורר, ולהישאר עליו רגע.",
   "devicesShowEverything": "הצגת כל המכשירים הקרובים",
   "devicesShowEverythingHint": "אם המשקל לא מופיע למעלה, אפשר למצוא אותו כאן ולראות מה הוא משדר.",
   "devicesNotRecognised": "Fitness עדיין לא יודעת לקרוא את המכשיר הזה. זה מה שהוא משדר. אפשר להעתיק ולשלוח לתמיכה כדי שיתווסף.",
@@ -812,5 +802,104 @@
         "type": "String"
       }
     }
-  }
+  },
+  "bmi": "BMI",
+  "bodyWater": "מים בגוף",
+  "muscleMass": "שריר",
+  "restingEnergy": "אנרגיה במנוחה",
+  "devicesStandBarefoot": "כדי למדוד שומן, מים ושריר, יש לעמוד יחפים עם כפות רגליים יבשות על משטחי המתכת.",
+  "devicesEstimatesNote": "שומן, מים, שריר ואנרגיה במנוחה הם הערכות לפי הגובה, הגיל, המין וקריאת המשקל. מתאימים בעיקר למעקב אחרי מגמה.",
+  "devicesAddBodyProfile": "הוספת גובה, שנת לידה ומין בשביל BMI והרכב גוף",
+  "bodyProfile": "פרופיל גוף",
+  "bodyProfileSubtitle": "גובה, שנת לידה ומין, בשביל BMI והרכב גוף",
+  "bodyProfileLocked": "יש לפתוח את הכספת כדי לערוך את פרופיל הגוף.",
+  "bodyProfileIntro": "משקל חכם מודד את המשקל, ודרך כפות הרגליים גם התנגדות חשמלית קטנה. בעזרת הפרטים האלה Fitness מחשבת BMI ומעריכה שומן, מים, שריר ואנרגיה במנוחה.",
+  "bodyProfileHeight": "גובה",
+  "bodyProfileCm": "ס״מ",
+  "bodyProfileHeightInvalid": "יש להזין גובה בין 50 ל-250 ס״מ",
+  "bodyProfileBirthYear": "שנת לידה",
+  "bodyProfileBirthYearInvalid": "יש להזין שנת לידה אמיתית",
+  "bodyProfileSex": "מין",
+  "bodyProfileMale": "זכר",
+  "bodyProfileFemale": "נקבה",
+  "bodyProfileSexHint": "נוסחאות הרכב הגוף שונות לגברים ולנשים.",
+  "bodyProfilePrivate": "נשמר מוצפן בכספת, כמו שאר נתוני הבריאות שלך.",
+  "devicesEmpty": "עדיין לא נוסף מכשיר. רצועות דופק ושעונים שמשדרים דופק, משקלי Bluetooth, חיישני מהירות, קצב פידול והספק לאופניים וחיישני נעל לריצה: כולם עובדים.",
+  "devicesAdd": "הוספת מכשיר",
+  "devicesLookingAll": "מחפש מכשירים",
+  "devicesLookingAllHint": "צריך להעיר את המכשיר: ללבוש את הרצועה, לעלות על המשקל, לסובב את הפדלים או את הגלגל, או לנער את חיישן הנעל. בשעון, קודם להפעיל שידור דופק.",
+  "devicesBikeSensor": "חיישן אופניים",
+  "devicesFootPod": "חיישן נעל",
+  "devicesRpm": "{rpm} סל\"ד",
+  "@devicesRpm": {
+    "placeholders": {
+      "rpm": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesSpm": "{spm} צעדים/דקה",
+  "@devicesSpm": {
+    "placeholders": {
+      "spm": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesWatts": "{watts} W",
+  "@devicesWatts": {
+    "placeholders": {
+      "watts": {
+        "type": "int"
+      }
+    }
+  },
+  "devicesWheelSize": "גודל הגלגל",
+  "devicesWheelSizeHint": "היקף הגלגל במילימטרים, לחישוב מהירות ומרחק מחיישן הגלגל. גלגל כביש 700x25c הוא 2105, גלגל אופני הרים 29 אינץ' הוא בערך 2290.",
+  "devicesWheelSizeValue": "גלגל {size}. להקיש כדי לשנות.",
+  "@devicesWheelSizeValue": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesWeightReadyToUse": "להשתמש בערכים האלה, או לעלות שוב.",
+  "devicesUseValues": "שימוש בערכים האלה",
+  "devicesPulseLooking": "מחפש את החיישן. צריך ללבוש אותו כדי שיתעורר.",
+  "devicesPulseWaiting": "מחובר. ממתין לדופק…",
+  "devicesPulseHint": "לדופק במנוחה כדאי לשבת בשקט דקה. נלקח הממוצע של 30 השניות האחרונות.",
+  "devicesUsePulse": "שימוש בערך הזה",
+  "devicesUsePulseValue": "שימוש ב-{value}",
+  "@devicesUsePulseValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesWeighInWith": "שקילה עם {name}",
+  "@devicesWeighInWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesMeasureWith": "מדידה עם {name}",
+  "@devicesMeasureWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesUseBluetooth": "שימוש במשקל או בחיישן Bluetooth",
+  "devicesSensors": "חיישנים",
+  "devicesSensorsNone": "הוספת רצועת דופק, חיישן אופניים או חיישן נעל",
+  "devicesSensorsSearching": "מחפש את החיישנים שלך…",
+  "avgCadence": "קצב ממוצע",
+  "maxCadence": "קצב מרבי",
+  "avgPower": "הספק ממוצע",
+  "maxPower": "הספק מרבי"
 }

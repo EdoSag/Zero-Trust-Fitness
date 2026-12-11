@@ -17,6 +17,7 @@ import 'package:zerotrust_fitness/features/health/data/gps_tracking_service.dart
 import 'package:zerotrust_fitness/pages/all_metrics_page.dart';
 import 'package:zerotrust_fitness/pages/metric_detail_page.dart';
 import 'package:zerotrust_fitness/pages/sleep_page.dart';
+import 'package:zerotrust_fitness/pages/devices_page.dart';
 import 'package:zerotrust_fitness/pages/water_food_page.dart';
 import 'package:zerotrust_fitness/core/utils/units_formatter.dart';
 import 'package:zerotrust_fitness/l10n/l10n.dart';
@@ -403,6 +404,13 @@ class TodayPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Zero-Trust Fitness'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.bluetooth),
+            tooltip: context.l10n.devices,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const DevicesPage()),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: context.l10n.permissionsCenter,

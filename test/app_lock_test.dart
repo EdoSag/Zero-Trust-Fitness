@@ -4,9 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthState, User;
 import 'package:zero_trust_core/zero_trust_core.dart';
-import 'package:zerotrust_fitness/app/auth_providers.dart';
 import 'package:zerotrust_fitness/app/vault_providers.dart';
 import 'package:zerotrust_fitness/features/legacy_import/legacy_fitness_import.dart';
 import 'package:zerotrust_fitness/main.dart';
@@ -28,19 +26,14 @@ class _NoSecureStorage implements LegacySecureStorage {
   Future<void> deleteLeftovers() async {}
 }
 
-final _user = User(
-  id: 'user-1',
-  appMetadata: const {},
-  userMetadata: const {},
-  aud: 'authenticated',
-  createdAt: '2026-11-09T00:00:00Z',
-  email: 'edo@example.com',
-);
-
 void main() {
   late ProviderContainer container;
 
-  setUp(() {
+  setUp(() async {
+    // Signed in: after auto-lock the account's unlock screen shows.
+    final backend = FakeAccountBackend(onUserChanged: (_) {})
+      ..authPasswords['edo@example.com'] = 'x';
+    await backend.signIn('edo@example.com', 'x');
     SharedPreferences.setMockInitialValues({
       'has_seen_get_started_landing': true,
       'health_setup_offered': true,
@@ -59,11 +52,11 @@ void main() {
         ref.onDispose(store.close);
         return store;
       }),
-      authStateChangesProvider
-          .overrideWith((ref) => const Stream<AuthState>.empty()),
-      currentUserProvider.overrideWith((ref) => _user),
-      accountServiceProvider.overrideWith((ref) =>
-          AccountService(FakeAccountBackend(onUserChanged: (_) {}))),
+      // No data kept on this device only.
+      ztLocalVaultProvider.overrideWithValue(LocalVault(
+          keyStore: InMemoryLocalVaultKeyStore(),
+          params: const KdfParams(iterations: 1000))),
+      accountServiceProvider.overrideWith((ref) => AccountService(backend)),
       legacyCloudBackupProvider.overrideWithValue(_NoCloud()),
       legacySecureStorageProvider.overrideWithValue(_NoSecureStorage()),
       legacyLocalVaultPathProvider

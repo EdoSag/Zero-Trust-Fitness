@@ -2633,25 +2633,16 @@ class AppL10nHe extends AppL10n {
   String get devices => 'מכשירים';
 
   @override
-  String get devicesSubtitle => 'חיישני דופק ומשקלים ב-Bluetooth';
+  String get devicesSubtitle =>
+      'דופק, משקלים, חיישני אופניים וריצה ב-Bluetooth';
 
   @override
   String get devicesIntro =>
       'Fitness קוראת חיישני Bluetooth ישירות, בפרופילים הסטנדרטיים. בלי אפליקציה אחרת ובלי ענן.';
 
   @override
-  String get devicesHeartRateSensors => 'חיישני דופק';
-
-  @override
-  String get devicesNoneYet =>
-      'עדיין לא נוסף חיישן. רצועות חזה, רצועות זרוע ושעונים שיכולים לשדר דופק מתאימים כולם.';
-
-  @override
-  String get devicesAddHeartRate => 'הוספת חיישן דופק';
-
-  @override
   String get devicesPrivacyNote =>
-      'באימון GPS החיישן מציג את הדופק בזמן אמת. הממוצע, הגבוה ביותר ונקודות הלב נשמרים עם האימון. משקל מהמשקל נשמר להיום אחרי שמאשרים אותו. הכול מוצפן כמו כל השאר, ורשימת המכשירים נשארת בטלפון הזה.';
+      'באימון GPS החיישנים מציגים דופק, קצב והספק בזמן אמת. הממוצעים, הערכים הגבוהים ביותר ונקודות הלב נשמרים עם האימון. משקל מהמשקל נשמר אחרי שמאשרים אותו. הכול מוצפן כמו כל השאר, ורשימת המכשירים נשארת בטלפון הזה.';
 
   @override
   String get devicesBluetoothOff => 'יש להפעיל Bluetooth ולנסות שוב.';
@@ -2671,7 +2662,7 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get devicesForgetBody =>
-      'Fitness תפסיק להתחבר אליו. אימונים שכבר נשמרו שומרים על הדופק שלהם.';
+      'Fitness תפסיק להתחבר אליו. אימונים ומדידות שכבר נשמרו נשארים כמו שהם.';
 
   @override
   String get devicesForget => 'לשכוח';
@@ -2699,23 +2690,6 @@ class AppL10nHe extends AppL10n {
   }
 
   @override
-  String get devicesLooking => 'מחפש חיישנים';
-
-  @override
-  String get devicesLookingHint =>
-      'יש לענוד את הרצועה כדי שתתעורר. בשעון יש להפעיל קודם שידור דופק.';
-
-  @override
-  String get devicesScales => 'משקלים';
-
-  @override
-  String get devicesNoScaleYet =>
-      'עדיין לא נוסף משקל. משקלי Bluetooth סטנדרטיים מתאימים, וגם המשקלים הנפוצים שמגיעים עם אפליקציית OKOK.';
-
-  @override
-  String get devicesAddScale => 'הוספת משקל';
-
-  @override
   String get devicesTapToWeighIn => 'להקיש כדי להישקל';
 
   @override
@@ -2723,13 +2697,6 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get devicesUnnamedDevice => 'מכשיר ללא שם';
-
-  @override
-  String get devicesLookingScales => 'מחפש משקלים';
-
-  @override
-  String get devicesLookingScalesHint =>
-      'יש לעלות על המשקל כדי שיתעורר, ולהישאר עליו רגע.';
 
   @override
   String get devicesShowEverything => 'הצגת כל המכשירים הקרובים';
@@ -2766,4 +2733,179 @@ class AppL10nHe extends AppL10n {
   String devicesWeightSaved(String weight) {
     return '$weight נשמר להיום.';
   }
+
+  @override
+  String get bmi => 'BMI';
+
+  @override
+  String get bodyWater => 'מים בגוף';
+
+  @override
+  String get muscleMass => 'שריר';
+
+  @override
+  String get restingEnergy => 'אנרגיה במנוחה';
+
+  @override
+  String get devicesStandBarefoot =>
+      'כדי למדוד שומן, מים ושריר, יש לעמוד יחפים עם כפות רגליים יבשות על משטחי המתכת.';
+
+  @override
+  String get devicesEstimatesNote =>
+      'שומן, מים, שריר ואנרגיה במנוחה הם הערכות לפי הגובה, הגיל, המין וקריאת המשקל. מתאימים בעיקר למעקב אחרי מגמה.';
+
+  @override
+  String get devicesAddBodyProfile =>
+      'הוספת גובה, שנת לידה ומין בשביל BMI והרכב גוף';
+
+  @override
+  String get bodyProfile => 'פרופיל גוף';
+
+  @override
+  String get bodyProfileSubtitle => 'גובה, שנת לידה ומין, בשביל BMI והרכב גוף';
+
+  @override
+  String get bodyProfileLocked => 'יש לפתוח את הכספת כדי לערוך את פרופיל הגוף.';
+
+  @override
+  String get bodyProfileIntro =>
+      'משקל חכם מודד את המשקל, ודרך כפות הרגליים גם התנגדות חשמלית קטנה. בעזרת הפרטים האלה Fitness מחשבת BMI ומעריכה שומן, מים, שריר ואנרגיה במנוחה.';
+
+  @override
+  String get bodyProfileHeight => 'גובה';
+
+  @override
+  String get bodyProfileCm => 'ס״מ';
+
+  @override
+  String get bodyProfileHeightInvalid => 'יש להזין גובה בין 50 ל-250 ס״מ';
+
+  @override
+  String get bodyProfileBirthYear => 'שנת לידה';
+
+  @override
+  String get bodyProfileBirthYearInvalid => 'יש להזין שנת לידה אמיתית';
+
+  @override
+  String get bodyProfileSex => 'מין';
+
+  @override
+  String get bodyProfileMale => 'זכר';
+
+  @override
+  String get bodyProfileFemale => 'נקבה';
+
+  @override
+  String get bodyProfileSexHint => 'נוסחאות הרכב הגוף שונות לגברים ולנשים.';
+
+  @override
+  String get bodyProfilePrivate =>
+      'נשמר מוצפן בכספת, כמו שאר נתוני הבריאות שלך.';
+
+  @override
+  String get devicesEmpty =>
+      'עדיין לא נוסף מכשיר. רצועות דופק ושעונים שמשדרים דופק, משקלי Bluetooth, חיישני מהירות, קצב פידול והספק לאופניים וחיישני נעל לריצה: כולם עובדים.';
+
+  @override
+  String get devicesAdd => 'הוספת מכשיר';
+
+  @override
+  String get devicesLookingAll => 'מחפש מכשירים';
+
+  @override
+  String get devicesLookingAllHint =>
+      'צריך להעיר את המכשיר: ללבוש את הרצועה, לעלות על המשקל, לסובב את הפדלים או את הגלגל, או לנער את חיישן הנעל. בשעון, קודם להפעיל שידור דופק.';
+
+  @override
+  String get devicesBikeSensor => 'חיישן אופניים';
+
+  @override
+  String get devicesFootPod => 'חיישן נעל';
+
+  @override
+  String devicesRpm(int rpm) {
+    return '$rpm סל\"ד';
+  }
+
+  @override
+  String devicesSpm(int spm) {
+    return '$spm צעדים/דקה';
+  }
+
+  @override
+  String devicesWatts(int watts) {
+    return '$watts W';
+  }
+
+  @override
+  String get devicesWheelSize => 'גודל הגלגל';
+
+  @override
+  String get devicesWheelSizeHint =>
+      'היקף הגלגל במילימטרים, לחישוב מהירות ומרחק מחיישן הגלגל. גלגל כביש 700x25c הוא 2105, גלגל אופני הרים 29 אינץ\' הוא בערך 2290.';
+
+  @override
+  String devicesWheelSizeValue(String size) {
+    return 'גלגל $size. להקיש כדי לשנות.';
+  }
+
+  @override
+  String get devicesWeightReadyToUse => 'להשתמש בערכים האלה, או לעלות שוב.';
+
+  @override
+  String get devicesUseValues => 'שימוש בערכים האלה';
+
+  @override
+  String get devicesPulseLooking =>
+      'מחפש את החיישן. צריך ללבוש אותו כדי שיתעורר.';
+
+  @override
+  String get devicesPulseWaiting => 'מחובר. ממתין לדופק…';
+
+  @override
+  String get devicesPulseHint =>
+      'לדופק במנוחה כדאי לשבת בשקט דקה. נלקח הממוצע של 30 השניות האחרונות.';
+
+  @override
+  String get devicesUsePulse => 'שימוש בערך הזה';
+
+  @override
+  String devicesUsePulseValue(String value) {
+    return 'שימוש ב-$value';
+  }
+
+  @override
+  String devicesWeighInWith(String name) {
+    return 'שקילה עם $name';
+  }
+
+  @override
+  String devicesMeasureWith(String name) {
+    return 'מדידה עם $name';
+  }
+
+  @override
+  String get devicesUseBluetooth => 'שימוש במשקל או בחיישן Bluetooth';
+
+  @override
+  String get devicesSensors => 'חיישנים';
+
+  @override
+  String get devicesSensorsNone =>
+      'הוספת רצועת דופק, חיישן אופניים או חיישן נעל';
+
+  @override
+  String get devicesSensorsSearching => 'מחפש את החיישנים שלך…';
+
+  @override
+  String get avgCadence => 'קצב ממוצע';
+
+  @override
+  String get maxCadence => 'קצב מרבי';
+
+  @override
+  String get avgPower => 'הספק ממוצע';
+
+  @override
+  String get maxPower => 'הספק מרבי';
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:cryptography/cryptography.dart' show SecretKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, PostgrestException;
@@ -239,3 +240,32 @@ class LegacyImportController extends Notifier<LegacyImportStatus> {
     _extraKeys = const [];
   }
 }
+
+/// Fitness items that are one per day, medal or goal take their id from
+/// the vault's key ([FitnessVault.idFor]). When data kept on this device
+/// moves into an account, those get the id the account gives the same
+/// name, so a day already in the account is that day, not a second one
+/// (the account's copy wins). Other items keep their id.
+final fitnessLocalMoveProvider = Provider<ZtLocalMove>((ref) {
+  // The account's vault is open during a move: its id key, each time.
+  Future<SecretKey> accountIdKey() async {
+    final unlocked = ref.read(
+      vaultControllerProvider.select((s) => s is VaultUnlocked ? s.appKey : null),
+    );
+    if (unlocked == null) throw const VaultIsLocked();
+    final appKey = Uint8List.fromList(unlocked);
+    try {
+      return SecretKey(await FitnessVault.deriveIdKey(appKey));
+    } finally {
+      appKey.fillRange(0, appKey.length, 0);
+    }
+  }
+
+  return ZtLocalMove(
+    remapId: (itemId, json) async {
+      final name = FitnessVault.idNameOf(json);
+      if (name == null) return itemId;
+      return FitnessVault.idWith(await accountIdKey(), name);
+    },
+  );
+});

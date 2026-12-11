@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
+import 'package:zerotrust_fitness/features/devices/body_composition.dart';
 import 'package:zerotrust_fitness/heart_point_calculator.dart';
 
 /// Writes an item so it is synced to the account's other devices. In the app
@@ -281,6 +282,13 @@ class FitnessVault {
     idOf: (t) => t.id,
   );
 
+  static final _profile = ZtCollection<BodyProfile>(
+    kind: 'profile',
+    fromJson: (id, json, _) => BodyProfile.fromJson(json),
+    toJson: (p) => p.toJson(),
+    idOf: (p) => throw UnsupportedError('the profile id is derived'),
+  );
+
   static final meals = ZtCollection<FitnessMeal>(
     kind: 'meal',
     fromJson: (id, json, _) =>
@@ -307,10 +315,29 @@ class FitnessVault {
   // ---------------------------------------------------------------------------
 
   /// The opaque item id for a [name] such as `day:2026-11-09`.
-  Future<String> idFor(String name) async {
+  Future<String> idFor(String name) => idWith(_idKey, name);
+
+  /// The opaque item id for [name] under [idKey] (see [deriveIdKey]).
+  static Future<String> idWith(SecretKey idKey, String name) async {
     final mac =
-        await Hmac.sha256().calculateMac(utf8.encode(name), secretKey: _idKey);
+        await Hmac.sha256().calculateMac(utf8.encode(name), secretKey: idKey);
     return _hex(mac.bytes.sublist(0, 16));
+  }
+
+  /// The name the id of an item that is one per name (a day, a medal, a
+  /// goal) is made from, read back from its [json]; null for other items.
+  static String? idNameOf(Map<String, Object?> json) {
+    String? field(String key) => switch (json[key]) {
+          final String v when v.isNotEmpty => v,
+          _ => null,
+        };
+    final name = switch (json[ZtCollection.kindKey]) {
+      'day' => field('date'),
+      'achievement' => field('achievementId'),
+      'goal' => field('metricKey'),
+      _ => null,
+    };
+    return name == null ? null : '${json[ZtCollection.kindKey]}:$name';
   }
 
   /// A fresh random id, for items with no natural name.
@@ -822,6 +849,35 @@ class FitnessVault {
     await _putDay(dateKey, merged);
   }
 
+  /// Takes this app's own water back out of a day's Health Connect share.
+  ///
+  /// Water logged here and copied to Health Connect was read back as if
+  /// another app had reported it, so such days counted it twice. [own] and
+  /// [other] are the litres Health Connect holds for the day from this app
+  /// and from other apps. The share is lowered to [other] only when what it
+  /// holds above that is no more than [own], so a day whose records another
+  /// app has since removed is left alone. Returns whether the day changed.
+  Future<bool> dropOwnWaterFromHealth({
+    required String dateKey,
+    required num own,
+    required num other,
+  }) async {
+    const tolerance = 0.0005;
+    if (own < tolerance) return false;
+    final existing = await _metricsFor(dateKey);
+    final storedHc = existing['water_l_hc'];
+    if (storedHc == null) return false;
+    final extra = storedHc - other;
+    if (extra < tolerance || extra > own + tolerance) return false;
+    final manual = existing['water_l_manual'] ?? 0;
+    final merged = Map<String, num>.from(existing)
+      ..['water_l_hc'] = other
+      ..['water_l_manual'] = manual
+      ..['water_l'] = other + manual;
+    await _putDay(dateKey, merged);
+    return true;
+  }
+
   /// Sleep Health Connect reports for a past night (from a later read than
   /// the one that saved the day). Like [raiseHealthConnectTotals] it only
   /// raises: a shorter read (data deleted, permission revoked) never lowers
@@ -936,6 +992,17 @@ class FitnessVault {
 
   Future<void> deleteGoal(String metricKey) async =>
       _writer.delete(await idFor('goal:$metricKey'));
+
+  // ---------------------------------------------------------------------------
+  // Body profile (height, birth year, sex: for BMI and body composition)
+  // ---------------------------------------------------------------------------
+
+  Future<BodyProfile> fetchBodyProfile() async =>
+      await _profile.get(store, await idFor('profile')) ??
+      const BodyProfile();
+
+  Future<void> saveBodyProfile(BodyProfile profile) async =>
+      _put(_profile, await idFor('profile'), profile);
 
   // ---------------------------------------------------------------------------
   // Templates

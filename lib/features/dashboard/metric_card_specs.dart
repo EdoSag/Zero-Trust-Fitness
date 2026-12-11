@@ -103,6 +103,27 @@ List<MetricCardSpec> get metricCardSpecs => <MetricCardSpec>[
     gradientColors: [Color(0xFFF97316), Color(0xFFEA580C)],
   ),
   MetricCardSpec(
+    key: 'body_water_pct',
+    title: currentL10n.bodyWater,
+    unit: '%',
+    icon: Icons.opacity_outlined,
+    gradientColors: [Color(0xFF38BDF8), Color(0xFF0EA5E9)],
+  ),
+  MetricCardSpec(
+    key: 'muscle_mass_kg',
+    title: currentL10n.muscleMass,
+    unit: 'kg',
+    icon: Icons.fitness_center_outlined,
+    gradientColors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
+  ),
+  MetricCardSpec(
+    key: 'bmr_kcal',
+    title: currentL10n.restingEnergy,
+    unit: 'kcal',
+    icon: Icons.local_fire_department_outlined,
+    gradientColors: [Color(0xFFEF4444), Color(0xFFB91C1C)],
+  ),
+  MetricCardSpec(
     key: 'water_l',
     title: currentL10n.hydration,
     unit: 'L',
@@ -160,7 +181,10 @@ String formatSleepMinutes(num minutes) {
 String formatMetricValue(String key, num value, String unit) {
   if (isSleepMetric(key) && unit == 'min') return formatSleepMinutes(value);
   String text;
-  if (key == 'nutrition_entries' || key == 'steps' || key == 'heart_points') {
+  if (key == 'nutrition_entries' ||
+      key == 'steps' ||
+      key == 'heart_points' ||
+      key == 'bmr_kcal') {
     text = value.toInt().toString();
   } else if (key == 'blood_pressure_systolic_mmhg' ||
       key == 'blood_pressure_diastolic_mmhg') {

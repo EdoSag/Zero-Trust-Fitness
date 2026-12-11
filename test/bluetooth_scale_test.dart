@@ -12,6 +12,7 @@ import 'package:zerotrust_fitness/features/devices/ble_link.dart';
 import 'package:zerotrust_fitness/features/devices/ble_parsers.dart';
 import 'package:zerotrust_fitness/features/devices/device_store.dart';
 import 'package:zerotrust_fitness/features/devices/heart_rate_monitor.dart';
+import 'package:zerotrust_fitness/features/devices/motion_sensors.dart';
 import 'package:zerotrust_fitness/features/devices/scale_parsers.dart';
 import 'package:zerotrust_fitness/features/devices/scale_reader.dart';
 import 'package:zerotrust_fitness/l10n/l10n.dart';
@@ -378,6 +379,7 @@ void main() {
             supportedLocales: ZtLanguages.supported,
             home: DevicesPage(
               monitor: HeartRateMonitor(link: link),
+              motion: MotionSensors(link: link),
               link: link,
             ),
           ),
@@ -399,13 +401,13 @@ void main() {
         await pumpFor(tester);
         final l = lookupAppL10n(Locale(language));
 
-        final add = find.widgetWithText(FilledButton, l.devicesAddScale);
+        final add = find.widgetWithText(FilledButton, l.devicesAdd);
         await tester.ensureVisible(add);
         await tester.pump();
         expectTappableOnScreen(tester, add);
         await tester.tap(add);
         await pumpFor(tester);
-        expect(find.text(l.devicesLookingScales), findsOneWidget);
+        expect(find.text(l.devicesLookingAll), findsOneWidget);
 
         link.adverts.add(const BleSighting(id: 'TV', name: 'Living room TV'));
         link.adverts.add(okok(v20(raw: 4655)));
@@ -458,7 +460,7 @@ void main() {
       await tester.pumpWidget(page('en'));
       await pumpFor(tester);
       final l = lookupAppL10n(const Locale('en'));
-      final add = find.widgetWithText(FilledButton, l.devicesAddScale);
+      final add = find.widgetWithText(FilledButton, l.devicesAdd);
       await tester.ensureVisible(add);
       await tester.tap(add);
       await pumpFor(tester);
