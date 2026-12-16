@@ -6,12 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
+import 'package:zero_trust_core/testing.dart';
 import 'package:zerotrust_fitness/app/vault_providers.dart';
 import 'package:zerotrust_fitness/features/legacy_import/legacy_fitness_import.dart';
 import 'package:zerotrust_fitness/features/legacy_import/legacy_import_banner.dart';
 import 'package:zerotrust_fitness/main.dart';
 
-import 'support.dart';
 import 'package:zerotrust_fitness/l10n/l10n.dart';
 
 /// The account's legacy key (what the core kept as the DEK at upgrade).

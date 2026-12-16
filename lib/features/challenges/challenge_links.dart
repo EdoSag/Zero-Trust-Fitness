@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zerotrust_fitness/features/challenges/challenges_data.dart';
 import 'package:zerotrust_fitness/features/challenges/challenges_pages.dart';
-import 'package:zerotrust_fitness/platform/links.dart';
 
 /// Around the unlocked app: opens challenge invite links the app was opened
 /// with (they wait while signed out or locked), and keeps this account's
@@ -24,7 +23,7 @@ class _ChallengeLinksState extends ConsumerState<ChallengeLinks> {
   @override
   void initState() {
     super.initState();
-    _links = IncomingLinks.instance.arrived.listen((_) => _take());
+    _links = ZtJoinLinks.instance.arrived.listen((_) => _take());
     WidgetsBinding.instance.addPostFrameCallback((_) => _take());
   }
 
@@ -35,7 +34,7 @@ class _ChallengeLinksState extends ConsumerState<ChallengeLinks> {
   }
 
   Future<void> _take() async {
-    final links = await IncomingLinks.instance.take();
+    final links = await ZtJoinLinks.instance.take();
     if (links.isNotEmpty && ref.read(ztLocalVaultOpenProvider)) {
       // Joining a challenge needs an account.
       if (!mounted) return;

@@ -4,12 +4,12 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zerotrust_fitness/core/storage/fitness_vault.dart';
 import 'package:zerotrust_fitness/features/health/data/workout_feedback.dart';
 import 'package:zerotrust_fitness/features/summary/weekly_summary.dart';
 import 'package:zerotrust_fitness/l10n/l10n.dart';
+import 'package:zt_reminders/zt_reminders.dart';
 
 /// Notification IDs
 const int _kMovementId = 1001;
@@ -18,6 +18,16 @@ const int _kSleepId = 1010;
 const int _kMeasurementId = 1011;
 const int _kWeeklySummaryId = 1012;
 // Workout uses 1003–1009 (one per weekday 1–7)
+
+/// The reminders this app still schedules itself (hourly and weekly with
+/// `periodicallyShow`, and the weekly summary's long text), which
+/// zt_reminders doesn't do. Its sync leaves them alone.
+const _kOwnIds = {
+  _kMovementId,
+  _kHydrationId,
+  _kMeasurementId,
+  _kWeeklySummaryId,
+};
 
 /// SharedPreferences keys
 const String kReminderMovementEnabled = 'reminder_movement_enabled';
@@ -37,61 +47,53 @@ const String kWeeklySummaryEnabled = 'weekly_summary_enabled';
 const String kReminderHydrationCountFrom = 'reminder_hydration_count_from_ms';
 
 class ReminderService {
-  ReminderService._();
+  ReminderService._(this._reminders);
   factory ReminderService() => _instance;
-  static final ReminderService _instance = ReminderService._();
+  static final ReminderService _instance = ReminderService._(
+    ZtReminders.forThisPlatform(
+      // The GPS workout notification's buttons (Pause, Lap) are handled
+      // here too: the plugin keeps one set of handlers for the whole app.
+      onBackgroundResponse: workoutNotificationBackgroundHandler,
+      handleTap: (tap) {
+        workoutNotificationForegroundHandler(tap.response);
+        // Nothing else in the app waits for a tap.
+        return true;
+      },
+    ),
+  );
 
+  /// One that schedules the workout and sleep reminders on [reminders]
+  /// (tests: `ZtMemoryNotifications`).
+  @visibleForTesting
+  ReminderService.withReminders(ZtReminders reminders) : this._(reminders);
+
+  /// The workout and sleep reminders, and the phone's time zone.
+  final ZtReminders _reminders;
   final _plugin = FlutterLocalNotificationsPlugin();
-  bool _initialized = false;
 
-  Future<void> initialize() async {
-    if (_initialized) return;
-    tz_data.initializeTimeZones();
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-    const darwinSettings = DarwinInitializationSettings(
-      requestAlertPermission: false,
-      requestBadgePermission: false,
-      requestSoundPermission: false,
-    );
-    const settings =
-        InitializationSettings(android: androidSettings, iOS: darwinSettings);
-    // The GPS workout notification's buttons (Pause, Lap) are handled here
-    // too: the plugin keeps one set of handlers for the whole app.
-    await _plugin.initialize(
-      settings,
-      onDidReceiveNotificationResponse: workoutNotificationForegroundHandler,
-      onDidReceiveBackgroundNotificationResponse:
-          workoutNotificationBackgroundHandler,
-    );
-    _initialized = true;
-  }
+  /// Sets up the phone's time zone and the notifications plugin, with the
+  /// GPS workout notification's buttons. Safe to call more than once.
+  Future<void> initialize() => _reminders.initialize();
 
-  Future<bool> requestPermission() async {
-    final android = _plugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
-    return await android?.requestNotificationsPermission() ?? false;
-  }
+  Future<bool> requestPermission() => _reminders.requestPermission();
 
   // ---------------------------------------------------------------------------
   // Movement reminder — repeats hourly
   // ---------------------------------------------------------------------------
 
   Future<void> scheduleMovementReminder() async {
-    await _plugin.cancel(_kMovementId);
+    await _plugin.cancel(id: _kMovementId);
     await _plugin.periodicallyShow(
-      _kMovementId,
-      currentL10n.timeToMove,
-      currentL10n.youHaventBeenActiveIn,
-      RepeatInterval.hourly,
-      _details('movement', currentL10n.movementReminders),
+      id: _kMovementId,
+      title: currentL10n.timeToMove,
+      body: currentL10n.youHaventBeenActiveIn,
+      repeatInterval: RepeatInterval.hourly,
+      notificationDetails: _details('movement', currentL10n.movementReminders),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
   }
 
-  Future<void> cancelMovementReminder() =>
-      _plugin.cancel(_kMovementId);
+  Future<void> cancelMovementReminder() => _plugin.cancel(id: _kMovementId);
 
   // ---------------------------------------------------------------------------
   // Hydration reminder — hourly, counted from the last water logged
@@ -110,7 +112,7 @@ class ReminderService {
     await prefs.setInt(
         kReminderHydrationCountFrom, countFrom.millisecondsSinceEpoch);
     // Also clears a reminder that is showing.
-    await _plugin.cancel(_kHydrationId);
+    await _plugin.cancel(id: _kHydrationId);
     // On Android the plugin counts the repeats from the moment it is called,
     // which it reads from package:clock, so that is set to [countFrom] for
     // the call. Always a little in the past: a time that isn't would be
@@ -119,18 +121,19 @@ class ReminderService {
     await withClock(
       Clock.fixed(countFrom.isAfter(latest) ? latest : countFrom),
       () => _plugin.periodicallyShow(
-        _kHydrationId,
-        currentL10n.stayHydrated,
-        currentL10n.drinkAGlassOfWater,
-        RepeatInterval.hourly,
-        _details('hydration', currentL10n.hydrationReminders),
+        id: _kHydrationId,
+        title: currentL10n.stayHydrated,
+        body: currentL10n.drinkAGlassOfWater,
+        repeatInterval: RepeatInterval.hourly,
+        notificationDetails:
+            _details('hydration', currentL10n.hydrationReminders),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       ),
     );
   }
 
   Future<void> cancelHydrationReminder() async {
-    await _plugin.cancel(_kHydrationId);
+    await _plugin.cancel(id: _kHydrationId);
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(kReminderHydrationCountFrom);
   }
@@ -204,75 +207,64 @@ class ReminderService {
 
   // ---------------------------------------------------------------------------
   // Workout reminder — weekly on selected days at a specific time
-  // ---------------------------------------------------------------------------
-
-  Future<void> scheduleWorkoutReminder(
-      List<int> weekdays, TimeOfDay time) async {
-    // Cancel all 7 possible workout slots first
-    for (int i = 1; i <= 7; i++) {
-      await _plugin.cancel(1002 + i);
-    }
-    for (final day in weekdays) {
-      final id = 1002 + day; // 1003–1009
-      await _plugin.zonedSchedule(
-        id,
-        currentL10n.workoutTime,
-        currentL10n.yourScheduledWorkoutIsToday,
-        _nextInstanceOfWeekdayTime(day, time),
-        _details('workout', currentL10n.workoutReminders),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
-        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-      );
-    }
-  }
-
-  Future<void> cancelWorkoutReminder() async {
-    for (int i = 1; i <= 7; i++) {
-      await _plugin.cancel(1002 + i);
-    }
-  }
-
-  // ---------------------------------------------------------------------------
   // Sleep reminder — daily at a specific time
   // ---------------------------------------------------------------------------
 
-  Future<void> scheduleSleepReminder(TimeOfDay time) async {
-    await _plugin.cancel(_kSleepId);
-    await _plugin.zonedSchedule(
-      _kSleepId,
-      currentL10n.bedtimeSoon,
-      currentL10n.windingDownNowSupportsBetter,
-      _nextInstanceOfTime(time),
-      _details('sleep', currentL10n.sleepReminders),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
+  /// The workout (1003–1009, one per weekday) and sleep (1010) reminders
+  /// [s] asks for. They repeat at their wall-clock time in the phone's own
+  /// time zone.
+  static List<ZtReminder> _workoutAndSleepReminders(ReminderSettings s) {
+    final l = currentL10n;
+    final workout = _channel('workout', l.workoutReminders);
+    final sleep = _channel('sleep', l.sleepReminders);
+    return [
+      if (s.workoutEnabled)
+        for (final day in {...s.workoutDays})
+          ZtReminder.repeating(
+            id: 1002 + day, // 1003–1009
+            repeat: ZtRepeat.weekly(
+                day, s.workoutTime.hour, s.workoutTime.minute),
+            title: l.workoutTime,
+            body: l.yourScheduledWorkoutIsToday,
+            channel: workout,
+          ),
+      if (s.sleepEnabled)
+        ZtReminder.repeating(
+          id: _kSleepId,
+          repeat: ZtRepeat.daily(s.sleepTime.hour, s.sleepTime.minute),
+          title: l.bedtimeSoon,
+          body: l.windingDownNowSupportsBetter,
+          channel: sleep,
+        ),
+    ];
   }
 
-  Future<void> cancelSleepReminder() => _plugin.cancel(_kSleepId);
+  /// Sets the workout and sleep reminders [s] asks for and cancels the
+  /// rest, leaving the ones this app schedules itself alone.
+  Future<void> syncWorkoutAndSleep(ReminderSettings s) => _reminders.sync(
+        _workoutAndSleepReminders(s),
+        keep: (pending) => _kOwnIds.contains(pending.id),
+      );
 
   // ---------------------------------------------------------------------------
   // Measurement reminder — weekly (weigh-in, etc.)
   // ---------------------------------------------------------------------------
 
   Future<void> scheduleMeasurementReminder() async {
-    await _plugin.cancel(_kMeasurementId);
+    await _plugin.cancel(id: _kMeasurementId);
     await _plugin.periodicallyShow(
-      _kMeasurementId,
-      currentL10n.weeklyCheckIn,
-      currentL10n.timeToLogYourWeight,
-      RepeatInterval.weekly,
-      _details('measurement', currentL10n.measurementReminders),
+      id: _kMeasurementId,
+      title: currentL10n.weeklyCheckIn,
+      body: currentL10n.timeToLogYourWeight,
+      repeatInterval: RepeatInterval.weekly,
+      notificationDetails:
+          _details('measurement', currentL10n.measurementReminders),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
   }
 
   Future<void> cancelMeasurementReminder() =>
-      _plugin.cancel(_kMeasurementId);
+      _plugin.cancel(id: _kMeasurementId);
 
   // ---------------------------------------------------------------------------
   // Weekly summary — Monday 09:00, about the week that just ended
@@ -300,14 +292,15 @@ class ReminderService {
   }
 
   Future<void> scheduleWeeklySummary(WeeklySummary summary, DateTime at) async {
-    if (!_initialized) await initialize();
-    await _plugin.cancel(_kWeeklySummaryId);
+    await initialize();
+    await _plugin.cancel(id: _kWeeklySummaryId);
     await _plugin.zonedSchedule(
-      _kWeeklySummaryId,
-      summary.title,
-      summary.body,
-      tz.TZDateTime.from(at, tz.local),
-      NotificationDetails(
+      id: _kWeeklySummaryId,
+      title: summary.title,
+      body: summary.body,
+      // An instant: the phone's zone doesn't move it.
+      scheduledDate: tz.TZDateTime.from(at, tz.UTC),
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'zt_health_weekly_summary',
           currentL10n.weeklySummary,
@@ -323,15 +316,14 @@ class ReminderService {
         iOS: const DarwinNotificationDetails(),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
-  Future<void> cancelWeeklySummary() => _plugin.cancel(_kWeeklySummaryId);
+  Future<void> cancelWeeklySummary() => _plugin.cancel(id: _kWeeklySummaryId);
 
   Future<void> cancelAll() async {
-    await _plugin.cancelAll();
+    // Also stops a workout or sleep sync still running.
+    await _reminders.cancelAll();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(kReminderHydrationCountFrom);
   }
@@ -354,23 +346,16 @@ class ReminderService {
     );
   }
 
-  // The timezone database's `local` is UTC (the app never sets the phone's
-  // zone), so times are worked out in the phone's local time and handed
-  // over as that instant. Repeats then keep the same instant each day.
-  tz.TZDateTime _nextInstanceOfTime(TimeOfDay time) =>
-      tz.TZDateTime.from(_nextLocal(time, null), tz.local);
-
-  tz.TZDateTime _nextInstanceOfWeekdayTime(int weekday, TimeOfDay time) =>
-      tz.TZDateTime.from(_nextLocal(time, weekday), tz.local);
-
-  static DateTime _nextLocal(TimeOfDay time, int? weekday) {
-    final now = DateTime.now();
-    var at = DateTime(now.year, now.month, now.day, time.hour, time.minute);
-    while (!at.isAfter(now) || (weekday != null && at.weekday != weekday)) {
-      at = DateTime(at.year, at.month, at.day + 1, time.hour, time.minute);
-    }
-    return at;
-  }
+  /// A workout or sleep reminder's channel: the same id, name and settings
+  /// as [_details].
+  static ZtReminderChannel _channel(String channelId, String channelName) =>
+      ZtReminderChannel(
+        id: 'zt_health_$channelId',
+        name: channelName,
+        description: channelName,
+        importance: Importance.low,
+        priority: Priority.low,
+      );
 
   // ---------------------------------------------------------------------------
   // Persist + load settings
@@ -436,16 +421,7 @@ class ReminderService {
     } else {
       await cancelHydrationReminder();
     }
-    if (s.workoutEnabled && s.workoutDays.isNotEmpty) {
-      await scheduleWorkoutReminder(s.workoutDays, s.workoutTime);
-    } else {
-      await cancelWorkoutReminder();
-    }
-    if (s.sleepEnabled) {
-      await scheduleSleepReminder(s.sleepTime);
-    } else {
-      await cancelSleepReminder();
-    }
+    await syncWorkoutAndSleep(s);
     if (s.measurementEnabled) {
       await scheduleMeasurementReminder();
     } else {

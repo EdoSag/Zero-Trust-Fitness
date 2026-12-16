@@ -8,7 +8,7 @@ import 'package:zerotrust_fitness/features/challenges/challenge_links.dart';
 import 'package:zerotrust_fitness/pages/home_page.dart';
 import 'package:zerotrust_fitness/widget_service.dart';
 import 'package:zerotrust_fitness/l10n/l10n.dart';
-import 'email_links.dart';
+import 'package:zerotrust_fitness/main.dart' show fitnessAppConfig;
 
 /// Whether the welcome page was shown on this install.
 final welcomeSeenProvider =
@@ -65,8 +65,9 @@ class AppGate extends ConsumerWidget {
       }
     });
     return ZtAccountGate(
-      emailRedirectTo: EmailLinks.confirmed,
-      passwordResetRedirectTo: EmailLinks.passwordReset,
+      emailRedirectTo: ZtEmailLinks.confirmed,
+      passwordResetRedirectTo:
+          ZtEmailLinks.passwordResetFor(fitnessAppConfig.appId),
       signedOutBuilder: (context, signIn) => _Welcome(signIn: signIn),
       home: (_) => const _FitnessHome(),
     );
@@ -94,22 +95,6 @@ class _Welcome extends ConsumerWidget {
   }
 }
 
-/// Counts any touch as activity for auto-lock. Goes in
-/// `MaterialApp.builder`, above the navigator, so touches on pushed screens
-/// (an editor, Settings) count too and the app doesn't lock mid-edit.
-class AutoLockActivity extends ConsumerWidget {
-  const AutoLockActivity({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => Listener(
-        onPointerDown: (_) =>
-            ref.read(vaultControllerProvider.notifier).touch(),
-        child: child,
-      );
-}
-
 /// The dashboard once the vault's store is open. Data from earlier
 /// versions is brought over meanwhile (see [legacyImportProvider]). Sync
 /// runs while this is shown.
@@ -119,30 +104,22 @@ class _FitnessHome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(ztSyncControllerProvider);
-    final vault = ref.watch(fitnessVaultProvider);
-    if (vault case AsyncError(:final error) when error is! VaultIsLocked) {
-      return Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(context.l10n.couldntOpenYourFitnessData),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: () => ref.invalidate(fitnessVaultProvider),
-                  child: Text(context.l10n.tryAgain),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-    if (vault is! AsyncData) return const _Opening();
-    // Data from earlier versions comes over in the background; the
-    // dashboard shows what's there now and refreshes as it arrives.
+    return ZtOpeningHome(
+      opening: fitnessVaultProvider,
+      errorText: (context, _) => context.l10n.couldntOpenYourFitnessData,
+      loading: (_) => const _Opening(),
+      home: (_) => const _Dashboard(),
+    );
+  }
+}
+
+/// Data from earlier versions comes over in the background; the dashboard
+/// shows what's there now and refreshes as it arrives.
+class _Dashboard extends ConsumerWidget {
+  const _Dashboard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final importDone = ref.watch(legacyImportProvider.select((s) => s.done));
     return ChallengeLinks(
       child: BottomNavShell(legacyImportPending: !importDone),

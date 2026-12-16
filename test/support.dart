@@ -31,51 +31,6 @@ FitnessVault testVault({LocalItemStore? store, List<int>? idKey}) {
   );
 }
 
-/// In-memory `vault_items` for one account, enough for end-to-end import
-/// tests across devices.
-class FakeSyncBackend implements SyncBackend {
-  final Map<String, RemoteItem> rows = {};
-  int _tick = 0;
-
-  @override
-  Future<List<RemoteItem>> pull(String app, {DateTime? since}) async => rows
-      .values
-      .where((r) => since == null || r.syncedAt!.isAfter(since))
-      .toList()
-    ..sort((a, b) => a.syncedAt!.compareTo(b.syncedAt!));
-
-  @override
-  Future<List<RemoteItem>> fetch(String app, Set<String> itemIds) async =>
-      [for (final id in itemIds) if (rows[id] case final r?) r];
-
-  @override
-  Future<Set<String>> pushAll(String app, List<RemoteItem> items) async {
-    final accepted = <String>{};
-    for (final item in items) {
-      final existing = rows[item.itemId];
-      if (existing != null && item.updatedAt.isBefore(existing.updatedAt)) {
-        continue;
-      }
-      rows[item.itemId] = RemoteItem(
-        itemId: item.itemId,
-        updatedAt: item.updatedAt,
-        deviceId: item.deviceId,
-        dataBlob: item.dataBlob,
-        signature: item.signature,
-        deleted: item.deleted,
-        syncedAt: DateTime.now().toUtc().add(Duration(microseconds: ++_tick)),
-      );
-      accepted.add(item.itemId);
-    }
-    return accepted;
-  }
-
-  @override
-  Future<void> Function() subscribe(
-          String app, void Function(RemoteItem) onChange) =>
-      () async {};
-}
-
 class MemoryLedger implements LegacyImportLedger {
   final Set<String> done = {};
   @override
