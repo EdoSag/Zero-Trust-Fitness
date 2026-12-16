@@ -5,12 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
+import 'package:zero_trust_core/testing.dart';
 import 'package:zerotrust_fitness/app/vault_providers.dart';
 import 'package:zerotrust_fitness/features/legacy_import/legacy_fitness_import.dart';
 import 'package:zerotrust_fitness/main.dart';
-
-import 'fake_account_backend.dart';
-import 'support.dart';
 
 class _NoCloud implements LegacyCloudBackup {
   @override
@@ -31,7 +29,7 @@ void main() {
 
   setUp(() async {
     // Signed in: after auto-lock the account's unlock screen shows.
-    final backend = FakeAccountBackend(onUserChanged: (_) {})
+    final backend = FakeAccountBackend()
       ..authPasswords['edo@example.com'] = 'x';
     await backend.signIn('edo@example.com', 'x');
     SharedPreferences.setMockInitialValues({

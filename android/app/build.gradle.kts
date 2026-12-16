@@ -3,9 +3,8 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
+    // The Flutter Gradle Plugin applies Kotlin; it must come after the Android plugin.
     id("dev.flutter.flutter-gradle-plugin")
-    
 }
 
 val keystoreProperties = Properties()
@@ -16,17 +15,16 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "dev.sagron.zerotrustfitness"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 (zt_reminders) and androidx.core 1.19
+    // need API 37 to compile against (targetSdk, the runtime behaviour,
+    // stays Flutter's).
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
     defaultConfig {
@@ -59,6 +57,12 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release")
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 

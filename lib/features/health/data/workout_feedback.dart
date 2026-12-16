@@ -178,9 +178,9 @@ class WorkoutNotification {
     try {
       final s = service.current;
       await _android?.startForegroundService(
-        notificationId,
-        _title(s),
-        _body(s),
+        id: notificationId,
+        title: _title(s),
+        body: _body(s),
         notificationDetails: _details(s),
         foregroundServiceTypes: {
           AndroidServiceForegroundType.foregroundServiceTypeLocation,
@@ -234,7 +234,10 @@ class WorkoutNotification {
     _lastPaused = s.isPaused;
     try {
       await _plugin.show(
-          notificationId, _title(s), _body(s), NotificationDetails(android: _details(s)));
+          id: notificationId,
+          title: _title(s),
+          body: _body(s),
+          notificationDetails: NotificationDetails(android: _details(s)));
     } on Object catch (e) {
       debugPrint('Workout notification update failed: $e');
     }

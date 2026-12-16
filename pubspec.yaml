@@ -1,7 +1,7 @@
 name: zerotrust_fitness
 description: Zero-Trust Fitness, end-to-end encrypted activity and health tracking.
 publish_to: none
-version: 0.15.0+32
+version: 0.15.1+33
 environment:
   sdk: ^3.8.0
 
@@ -24,11 +24,9 @@ dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zero_trust_core
-      ref: c1aafc081be6947a727c91726ad5e03f25193e30  # v1.3.0
+      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
   flutter_riverpod: ^3.5.0
   supabase_flutter: ^2.10.0
-  # Reset links from account emails (EmailLinks).
-  app_links: ">=6.4.0 <8.0.0"
   sqlite3: ^3.7.0
   cryptography: ^2.7.0
   flutter_secure_storage: ^11.2.0
@@ -44,11 +42,19 @@ dependencies:
   latlong2: ^0.9.1
   share_plus: ^13.3.0
   file_picker: ^13.3.2
-  flutter_local_notifications: ^18.0.0
+  # Workout and sleep reminders (shared with every Zero-Trust app).
+  zt_reminders:
+    git:
+      url: https://github.com/EdoSag/Zero-Trust-Core.git
+      path: packages/zt_reminders
+      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+  # The hourly, weekly-summary and GPS workout notifications zt_reminders
+  # doesn't cover. Same version as zt_reminders.
+  flutter_local_notifications: ^23.0.0
   # Already in the build through other packages: sets the time the hourly
   # hydration reminder counts from (the last water logged).
   clock: ^1.1.1
-  timezone: ^0.9.4
+  timezone: ^0.11.2
   intl: ^0.20.1
   archive: ^4.6.0
   flutter_tts: ^4.2.5
@@ -56,17 +62,14 @@ dependencies:
   # offline map tile cache (F8).
   xml: ^7.1.0
   http: ^1.2.0
-  # Settings links (help, privacy, terms, other apps). Already in the build
-  # through the core.
-  url_launcher: ^6.3.3
   # Challenge invites (F11): show a QR code, and scan one with the camera.
   # The same packages as ZT Meds.
   qr_flutter: ^4.1.0
   qr_code_scanner_plus: ">=2.1.2 <2.2.0"
   # Bluetooth sensors (heart rate straps, scales, bike and run sensors),
   # read directly with the standard profiles: no vendor app or cloud.
-  # 3.1.1 and later need dbus 0.8, which flutter_local_notifications 18
-  # (dbus 0.7) can't share; lift the cap when that package moves up.
+  # 3.1.1 and later need dbus 0.8. flutter_local_notifications 23 allows
+  # it, so the cap can be lifted in a change of its own.
   universal_ble: ">=3.0.0 <3.1.1"
 dev_dependencies:
   # Release checks every Zero-Trust app runs in CI (keys, sync, sign-in, app
@@ -75,7 +78,7 @@ dev_dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_release_checks
-      ref: c1aafc081be6947a727c91726ad5e03f25193e30  # v1.3.0
+      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
   flutter_test:
     sdk: flutter
   flutter_lints: 5.0.0
