@@ -1,8 +1,13 @@
 # Builds a signed release APK on every push to main and publishes it as a
 # GitHub Release, so the app can be downloaded and installed without Google
 # Play. Pull requests get the same build as a downloadable artifact (no
-# release), which shows a change still builds before it is merged. A pull
-# request build is signed with a throwaway key, never the release keystore.
+# release), signed with a throwaway key, never the release keystore.
+#
+# The steps live in Zero-Trust-Core (.github/workflows/android-apk.yml),
+# shared by every app; see its header for what each run does.
+#
+# Its own steps: the Wear OS APK and bundle (after-apk, after-bundle), released
+# beside the phone app.
 #
 # One-time setup (Settings > Secrets and variables > Actions > New secret):
 #   ANDROID_KEYSTORE_BASE64   the release keystore, base64 encoded
@@ -17,7 +22,7 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Read-only by default. Only the release job below may write.
+# Read-only by default. Only the shared workflow's publish job writes.
 permissions:
   contents: read
 
@@ -25,261 +30,34 @@ concurrency:
   group: apk-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  APP_SLUG: zero-trust-fitness
-  APP_TITLE: Zero-Trust Fitness
-
 jobs:
   apk:
-    outputs:
-      version: ${{ steps.files.outputs.version }}
-      build: ${{ steps.files.outputs.build }}
-      apk: ${{ steps.files.outputs.apk }}
-      wear_apk: ${{ steps.files.outputs.wear_apk }}
-      aab: ${{ steps.files.outputs.aab }}
-      wear_aab: ${{ steps.files.outputs.wear_aab }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    # A throwaway database for the release checks below.
-    services:
-      postgres:
-        image: postgres:16
-        env: { POSTGRES_PASSWORD: postgres }
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-retries 10
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          fetch-depth: 0
-
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
-        with:
-          channel: stable
-          # Pinned: Flutter 3.50 deprecates package:flutter/material.dart, which
-          # fails analyze. Same version as Zero-Trust-Core CI.
-          flutter-version: 3.47.9
-          cache: true
-
-      - name: Write .env when it is not committed
-        env:
-          ENV_FILE: ${{ secrets.ENV_FILE }}
-        run: |
-          if [ -f .env ]; then
-            echo "Using the .env committed in the repository."
-          elif [ -n "$ENV_FILE" ]; then
-            printf '%s\n' "$ENV_FILE" > .env
-            echo "Wrote .env from the ENV_FILE secret."
-          else
-            # Public client values (the Supabase URL and publishable key ship
-            # inside every APK anyway). Set an ENV_FILE secret to override.
-            cat > .env <<'ENVEOF'
-          SUPABASE_URL=https://ohgxpnchqmisvktqjmcx.supabase.co
-          SUPABASE_ANON_KEY=sb_publishable_C1geAnwr0LZSxfQKRg21YA_G-OXHYky
-          ENVEOF
-            echo "Wrote .env with the shared public Supabase values."
-          fi
-
-      - name: Restore the release keystore
-        # Pull request builds never get the real keystore: a pull request can
-        # change what this job runs, and whatever runs here could copy the
-        # key. They are signed with a throwaway key below. For a build of a
-        # branch that installs over a released app, start this workflow by
-        # hand on that branch (Actions > Android APK > Run workflow).
-        env:
-          KEYSTORE_BASE64: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
-          KEYSTORE_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/codemagic.keystore"
-          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            # Lets a PR still prove the app builds; this APK will not install
-            # over a released one. Releases never use a throwaway key.
-            echo "::notice::Pull request build: signed with a throwaway key, so it will not install over a released app."
-            KEYSTORE_PASSWORD=$(openssl rand -hex 16)
-            echo "::add-mask::$KEYSTORE_PASSWORD"
-            keytool -genkeypair -keystore "$RUNNER_TEMP/codemagic.keystore" -storetype PKCS12 \
-              -alias zerotrust -keyalg RSA -keysize 2048 -validity 1 \
-              -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" -dname "CN=PR build"
-          else
-            echo "::error::Missing signing secrets. Add ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD under Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-          # android/app/build.gradle.kts reads these (shared names across the apps).
-          {
-            echo "CM_BUILD_DIR=$RUNNER_TEMP"
-            echo "CM_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
-            echo "CM_KEY_ALIAS=zerotrust"
-            echo "CM_KEY_PASSWORD=$KEYSTORE_PASSWORD"
-          } >> "$GITHUB_ENV"
-
-      - name: Drop machine-specific Gradle settings
-        # A local org.gradle.java.home (e.g. a Windows Android Studio path)
-        # breaks the Linux runner; setup-java provides the JDK here.
-        run: sed -i '/^org\.gradle\.java\.home=/d' android/gradle.properties
-
-      - name: Cache the Gradle distribution
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.gradle-dist
-          key: gradle-dist-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties') }}
-
-      - name: Fetch Gradle with retries
-        # The wrapper's own download has no retry, and GitHub's release
-        # downloads sometimes answer 504. Fetch it once with retries, keep it
-        # cached, and point the wrapper at the local file.
-        run: |
-          PROPS=android/gradle/wrapper/gradle-wrapper.properties
-          URL=$(sed -nE 's/^distributionUrl=(.*)/\1/p' "$PROPS" | sed 's/\\:/:/g')
-          FILE="$HOME/.gradle-dist/$(basename "$URL")"
-          mkdir -p "$HOME/.gradle-dist"
-          if [ ! -s "$FILE" ]; then
-            curl -fsSL --retry 6 --retry-all-errors --retry-delay 20 -o "$FILE" "$URL"
-          fi
-          sed -i "s#^distributionUrl=.*#distributionUrl=file\\:$FILE#" "$PROPS"
-
-      - run: flutter pub get
-
-      - name: Release checks
-        # Shared by every Zero-Trust app (Zero-Trust-Core,
-        # packages/zt_release_checks): key, sync and sign-in vectors run with
-        # this app's dependencies, app setup, and the database rules of the
-        # pinned core plus every table and function this app calls. A
-        # failure here stops the release.
-        env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: postgres }
-        run: dart run zt_release_checks --app fitness --database
-
-      - name: Analyze and test
-        # Infos (mostly deprecated Flutter APIs) are listed but don't fail
-        # the build yet; warnings and errors do.
-        run: |
-          flutter analyze --no-fatal-infos
-          flutter test test/
-
-      - name: Build the release APK
-        run: |
-          set -e
-          VERSION=$(sed -nE 's/^version:[[:space:]]*([^+[:space:]]+).*/\1/p' pubspec.yaml)
-          # versionCode must grow with every build so updates install over
-          # the previous APK; 1000 + run number stays above old pubspec codes.
-          BUILD=$((1000 + GITHUB_RUN_NUMBER))
-          flutter build apk --release --build-number="$BUILD" --dart-define=ZT_CHANNEL=direct
-          APK="$APP_SLUG-$VERSION-build$BUILD.apk"
-          cp build/app/outputs/flutter-apk/app-release.apk "$APK"
-          {
-            echo "VERSION=$VERSION"
-            echo "BUILD=$BUILD"
-            echo "APK=$APK"
-          } >> "$GITHUB_ENV"
-
-      - name: Build the Wear OS APK
-        # The watch companion (android/wear), signed with the same key.
-        # `flutter build apk` above wrote android/gradlew and local.properties.
-        run: |
-          set -e
-          (cd android && ./gradlew :wear:assembleRelease -PztBuild="$BUILD" --stacktrace)
-          WEAR_APK="$APP_SLUG-wear-$VERSION-build$BUILD.apk"
-          cp build/wear/outputs/apk/release/wear-release.apk "$WEAR_APK"
-          echo "WEAR_APK=$WEAR_APK" >> "$GITHUB_ENV"
-
-      - name: Build the Google Play bundles
-        # Google Play takes .aab files, not .apk: one for the phone and one
-        # for the watch, uploaded to the same listing (the watch one under
-        # the Wear OS form factor). Built for releases (and manual runs) only,
-        # so pull request checks stay fast.
-        if: (github.ref == 'refs/heads/main' && github.event_name == 'push') || github.event_name == 'workflow_dispatch'
-        run: |
-          set -e
-          flutter build appbundle --release --build-number="$BUILD"
-          AAB="$APP_SLUG-$VERSION-build$BUILD.aab"
-          cp build/app/outputs/bundle/release/app-release.aab "$AAB"
-          (cd android && ./gradlew :wear:bundleRelease -PztBuild="$BUILD" --stacktrace)
-          WEAR_AAB="$APP_SLUG-wear-$VERSION-build$BUILD.aab"
-          cp build/wear/outputs/bundle/release/wear-release.aab "$WEAR_AAB"
-          {
-            echo "AAB=$AAB"
-            echo "WEAR_AAB=$WEAR_AAB"
-          } >> "$GITHUB_ENV"
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: env.AAB != ''
-        with:
-          name: ${{ env.AAB }}
-          path: |
-            ${{ env.AAB }}
-            ${{ env.WEAR_AAB }}
-          retention-days: 14
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: ${{ env.APK }}
-          path: |
-            ${{ env.APK }}
-            ${{ env.WEAR_APK }}
-          retention-days: 14
-
-      - name: Pass the file names to the release job
-        id: files
-        run: |
-          {
-            echo "version=$VERSION"
-            echo "build=$BUILD"
-            echo "apk=$APK"
-            echo "wear_apk=$WEAR_APK"
-            echo "aab=$AAB"
-            echo "wear_aab=$WEAR_AAB"
-          } >> "$GITHUB_OUTPUT"
-
-  # Publishing is a job of its own so that only it may write to the
-  # repository. The build job above runs the code of every dependency, and
-  # can only read.
-  release:
-    name: Publish the GitHub Release
-    needs: apk
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Pinned to a Core commit like the packages: this workflow handles the
+    # signing key, so a moving branch must not be able to change it.
+    uses: EdoSag/Zero-Trust-Core/.github/workflows/android-apk.yml@52ea3a063bc2ba39c12c265f9dfbda6900bfde78
     permissions:
       contents: write
-    env:
-      VERSION: ${{ needs.apk.outputs.version }}
-      BUILD: ${{ needs.apk.outputs.build }}
-      APK: ${{ needs.apk.outputs.apk }}
-      WEAR_APK: ${{ needs.apk.outputs.wear_apk }}
-      AAB: ${{ needs.apk.outputs.aab }}
-      WEAR_AAB: ${{ needs.apk.outputs.wear_aab }}
-    steps:
-      # For the subject of the latest commit, used in the release notes.
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        if: env.AAB != ''
-        with:
-          name: ${{ env.AAB }}
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: ${{ env.APK }}
-
-      - name: Publish the GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="v$VERSION-build$BUILD"
-          SUBJECT=$(git log -1 --pretty=%s)
-          gh release create "$TAG" "$APK" "$WEAR_APK" ${AAB:+"$AAB"} ${WEAR_AAB:+"$WEAR_AAB"} \
-            --target "$GITHUB_SHA" \
-            --title "$APP_TITLE $VERSION (build $BUILD)" \
-            --notes "Latest change: $SUBJECT
-
-          Download **$APK** below and open it on your phone to install or update. Android may ask you to allow installs from this source the first time.
-
-          For a Wear OS watch, install **$WEAR_APK** on the watch (for example with adb, or the Play Store once listed).
-
-          The .aab files are for uploading to the Google Play Console; phones and watches install the .apk files." \
-            --latest
+    with:
+      core-ref: 52ea3a063bc2ba39c12c265f9dfbda6900bfde78 # same commit as above
+      app-slug: zero-trust-fitness
+      app-title: Zero-Trust Fitness
+      app-id: fitness
+      analyze-args: --no-fatal-infos
+      after-apk: |
+        # The Wear OS app, released beside the phone app.
+        (cd android && ./gradlew :wear:assembleRelease -PztBuild="$BUILD" --stacktrace)
+        WEAR_APK="$APP_SLUG-wear-$VERSION-build$BUILD.apk"
+        cp build/wear/outputs/apk/release/wear-release.apk "$WEAR_APK"
+        echo "$WEAR_APK" >> "$ZT_EXTRA_FILES"
+      after-bundle: |
+        (cd android && ./gradlew :wear:bundleRelease -PztBuild="$BUILD" --stacktrace)
+        WEAR_AAB="$APP_SLUG-wear-$VERSION-build$BUILD.aab"
+        cp build/wear/outputs/bundle/release/wear-release.aab "$WEAR_AAB"
+        echo "$WEAR_AAB" >> "$ZT_EXTRA_FILES"
+      release-notes: |
+        For a Wear OS watch, install **{slug}-wear-{version}-build{build}.apk** on the watch (for example with adb, or the Play Store once listed); its .aab is for the Google Play Console.
+      publish: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ENV_FILE: ${{ secrets.ENV_FILE }}
