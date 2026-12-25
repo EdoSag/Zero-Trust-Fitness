@@ -32,7 +32,16 @@ class _ShareReportPageState extends State<ShareReportPage> {
     start: DateTime.now().subtract(const Duration(days: 30)),
     end: DateTime.now(),
   );
-  Set<String> _selectedKeys = {'steps', 'sleep_asleep_min', 'resting_hr', 'weight'};
+  // Picked at first: steps, sleep, resting heart rate and weight, by their
+  // metric keys. (The old page named the last two 'resting_hr' and
+  // 'weight', which no metric has: they showed no chip, couldn't be
+  // unticked, and always came out as empty columns.)
+  Set<String> _selectedKeys = {
+    'steps',
+    'sleep_asleep_min',
+    'resting_hr_bpm_avg',
+    'weight_kg',
+  };
 
   Future<void> _pickRange() async {
     final picked = await showDateRangePicker(

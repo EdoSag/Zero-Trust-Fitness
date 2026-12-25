@@ -81,14 +81,27 @@ void main() {
       expect(find.text('Generate & Share'), findsOneWidget);
       expect(find.byKey(const Key('zt-share-out-notice')), findsOneWidget);
 
-      // The four metrics picked by default go, in one press at a time.
+      // The four metrics picked by default go, in one press at a time;
+      // each has its chip, ticked.
+      for (final key in [
+        'steps',
+        'sleep_asleep_min',
+        'resting_hr_bpm_avg',
+        'weight_kg',
+      ]) {
+        expect(
+          tester.widget<FilterChip>(find.byKey(ValueKey('metric-$key'))).selected,
+          isTrue,
+          reason: key,
+        );
+      }
       final button = find.byKey(const Key('zt-share-out'));
       await tester.ensureVisible(button);
       await tester.tap(button);
       await tester.pump();
       expect(calls, hasLength(1));
       expect(calls.single.toSet(),
-          {'steps', 'sleep_asleep_min', 'resting_hr', 'weight'});
+          {'steps', 'sleep_asleep_min', 'resting_hr_bpm_avg', 'weight_kg'});
       expect(find.text('Generating…'), findsOneWidget);
       await tester.tap(button, warnIfMissed: false);
       await tester.pump();
@@ -104,7 +117,12 @@ void main() {
       expect(find.textContaining('disk full'), findsOneWidget);
 
       // Nothing picked: refused, nothing made.
-      for (final key in ['steps', 'sleep_asleep_min', 'resting_hr', 'weight']) {
+      for (final key in [
+        'steps',
+        'sleep_asleep_min',
+        'resting_hr_bpm_avg',
+        'weight_kg',
+      ]) {
         final chip = find.byKey(ValueKey('metric-$key'));
         await tester.ensureVisible(chip);
         await tester.tap(chip);
