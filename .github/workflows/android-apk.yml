@@ -34,11 +34,11 @@ jobs:
   apk:
     # Pinned to a Core commit like the packages: this workflow handles the
     # signing key, so a moving branch must not be able to change it.
-    uses: EdoSag/Zero-Trust-Core/.github/workflows/android-apk.yml@52ea3a063bc2ba39c12c265f9dfbda6900bfde78
+    uses: EdoSag/Zero-Trust-Core/.github/workflows/android-apk.yml@f96b1b04ff4959ab101ac30c538e87c3298838c2 # Core Dev for release D, not a release
     permissions:
       contents: write
     with:
-      core-ref: 52ea3a063bc2ba39c12c265f9dfbda6900bfde78 # same commit as above
+      core-ref: f96b1b04ff4959ab101ac30c538e87c3298838c2 # same commit as above
       app-slug: zero-trust-fitness
       app-title: Zero-Trust Fitness
       app-id: fitness

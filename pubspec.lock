@@ -97,6 +97,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  charcode:
+    dependency: transitive
+    description:
+      name: charcode
+      sha256: fb0f1107cac15a5ea6ef0a6ef71a807b9e4267c713bb93e00e92d737cc8dbd8a
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.4.0"
   clock:
     dependency: "direct main"
     description:
@@ -589,6 +597,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.1.2"
+  image:
+    dependency: transitive
+    description:
+      name: image
+      sha256: bc13f61f0f5cb77936e78ae5dae3800f442718dac5d2bc4654f03c239230ed0c
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.13.1"
   intl:
     dependency: "direct main"
     description:
@@ -982,7 +998,7 @@ packages:
     source: hosted
     version: "3.0.3"
   qr_code_scanner_plus:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: qr_code_scanner_plus
       sha256: "2bcf9df32aa639fba07c183b1ab9c3f03eb6b1d688ab4f4f6bc868a75afd824d"
@@ -1414,26 +1430,35 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/zero_trust_core"
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
-      resolved-ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2
+      resolved-ref: f96b1b04ff4959ab101ac30c538e87c3298838c2
       url: "https://github.com/EdoSag/Zero-Trust-Core.git"
     source: git
-    version: "1.4.0"
+    version: "1.5.0"
   zt_crypto:
     dependency: transitive
     description:
       path: "packages/zt_crypto"
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
-      resolved-ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2
+      resolved-ref: f96b1b04ff4959ab101ac30c538e87c3298838c2
       url: "https://github.com/EdoSag/Zero-Trust-Core.git"
     source: git
     version: "0.3.2"
+  zt_qr_scan:
+    dependency: "direct main"
+    description:
+      path: "packages/zt_qr_scan"
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2
+      resolved-ref: f96b1b04ff4959ab101ac30c538e87c3298838c2
+      url: "https://github.com/EdoSag/Zero-Trust-Core.git"
+    source: git
+    version: "0.1.0"
   zt_release_checks:
     dependency: "direct dev"
     description:
       path: "packages/zt_release_checks"
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
-      resolved-ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2
+      resolved-ref: f96b1b04ff4959ab101ac30c538e87c3298838c2
       url: "https://github.com/EdoSag/Zero-Trust-Core.git"
     source: git
     version: "0.2.0"
@@ -1441,11 +1466,28 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/zt_reminders"
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
-      resolved-ref: 53597a6f53a449e4e6d877410ae1b3071868a85b
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2
+      resolved-ref: f96b1b04ff4959ab101ac30c538e87c3298838c2
       url: "https://github.com/EdoSag/Zero-Trust-Core.git"
     source: git
     version: "0.1.0"
+  zt_sharing_ui:
+    dependency: "direct main"
+    description:
+      path: "packages/zt_sharing_ui"
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2
+      resolved-ref: f96b1b04ff4959ab101ac30c538e87c3298838c2
+      url: "https://github.com/EdoSag/Zero-Trust-Core.git"
+    source: git
+    version: "0.2.0"
+  zxing2:
+    dependency: transitive
+    description:
+      name: zxing2
+      sha256: "2677c49a3b9ca9457cb1d294fd4bd5041cac6aab8cdb07b216ba4e98945c684f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.4"
 sdks:
   dart: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"
