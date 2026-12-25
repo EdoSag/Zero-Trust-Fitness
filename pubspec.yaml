@@ -24,7 +24,7 @@ dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zero_trust_core
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev for release D, not a release
   flutter_riverpod: ^3.5.0
   supabase_flutter: ^2.10.0
   sqlite3: ^3.7.0
@@ -47,7 +47,7 @@ dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_reminders
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev for release D, not a release
   # The hourly, weekly-summary and GPS workout notifications zt_reminders
   # doesn't cover. Same version as zt_reminders.
   flutter_local_notifications: ^23.0.0
@@ -62,10 +62,23 @@ dependencies:
   # offline map tile cache (F8).
   xml: ^7.1.0
   http: ^1.2.0
-  # Challenge invites (F11): show a QR code, and scan one with the camera.
-  # The same packages as ZT Meds.
+  # Challenge invites (F11): show a QR code. Scanning one is the suite's
+  # scan page (zt_qr_scan below).
   qr_flutter: ^4.1.0
-  qr_code_scanner_plus: ">=2.1.2 <2.2.0"
+  # The suite's QR scan page, for scanning a challenge invite. Same commit
+  # as zero_trust_core.
+  zt_qr_scan:
+    git:
+      url: https://github.com/EdoSag/Zero-Trust-Core.git
+      path: packages/zt_qr_scan
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev for release D, not a release
+  # The page the report is shared from (ZtShareOutPage, ZtPickMany), shared
+  # with ZT Meds' Medical ID hand-off. Same commit as zero_trust_core.
+  zt_sharing_ui:
+    git:
+      url: https://github.com/EdoSag/Zero-Trust-Core.git
+      path: packages/zt_sharing_ui
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev for release D, not a release
   # Bluetooth sensors (heart rate straps, scales, bike and run sensors),
   # read directly with the standard profiles: no vendor app or cloud.
   # 3.1.1 and later need dbus 0.8. flutter_local_notifications 23 allows
@@ -78,7 +91,7 @@ dev_dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_release_checks
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev for release D, not a release
   flutter_test:
     sdk: flutter
   flutter_lints: 5.0.0

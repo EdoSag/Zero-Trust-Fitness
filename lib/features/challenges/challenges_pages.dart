@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
-import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
@@ -10,6 +9,7 @@ import 'package:zerotrust_fitness/components/inline_button_style.dart';
 import 'package:zerotrust_fitness/features/challenges/challenge_model.dart';
 import 'package:zerotrust_fitness/features/challenges/challenges_data.dart';
 import 'package:zerotrust_fitness/l10n/l10n.dart';
+import 'package:zt_qr_scan/zt_qr_scan.dart';
 
 void _snack(BuildContext context, String text) {
   ScaffoldMessenger.of(context)
@@ -1159,8 +1159,12 @@ Future<void> confirmChallengeJoin(
 /// Joins a challenge from an invite link (pasted, scanned, or opened from a
 /// message), then shows the code to compare with the organiser.
 class JoinChallengePage extends ConsumerStatefulWidget {
-  const JoinChallengePage({super.key, this.initialLink});
+  const JoinChallengePage({super.key, this.initialLink, this.scanView});
   final String? initialLink;
+
+  /// The scan page's camera view; the phone's camera when not given. For
+  /// tests.
+  final ZtScanViewBuilder? scanView;
 
   @override
   ConsumerState<JoinChallengePage> createState() => _JoinChallengePageState();
@@ -1202,10 +1206,18 @@ class _JoinChallengePageState extends ConsumerState<JoinChallengePage> {
   }
 
   Future<void> _scan() async {
-    final text = await Navigator.of(
-      context,
-    ).push<String>(MaterialPageRoute(builder: (_) => const _ScanInvitePage()));
-    if (text != null) setState(() => _link.text = text);
+    final l = context.l10n;
+    final text = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => ZtQrScanPage<String>(
+          accept: readChallengeInviteCode,
+          title: l.challengeScanQr,
+          wrongCode: l.challengeInviteInvalid,
+          scanView: widget.scanView,
+        ),
+      ),
+    );
+    if (text != null && mounted) setState(() => _link.text = text);
   }
 
   Future<void> _join() async {
@@ -1312,43 +1324,10 @@ class _JoinChallengePageState extends ConsumerState<JoinChallengePage> {
   }
 }
 
-class _ScanInvitePage extends StatefulWidget {
-  const _ScanInvitePage();
-
-  @override
-  State<_ScanInvitePage> createState() => _ScanInvitePageState();
-}
-
-class _ScanInvitePageState extends State<_ScanInvitePage> {
-  final _key = GlobalKey(debugLabel: 'qr');
-  bool _done = false;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.challengeScanQr)),
-    body: QRView(
-      key: _key,
-      overlay: QrScannerOverlayShape(
-        borderColor: Theme.of(context).colorScheme.primary,
-        borderRadius: 12,
-        borderLength: 32,
-        borderWidth: 8,
-        cutOutSize: 260,
-      ),
-      onQRViewCreated: (controller) {
-        controller.scannedDataStream.listen((b) {
-          final code = b.code;
-          if (_done || code == null) return;
-          try {
-            SpaceInviteLink.parse(code);
-          } on FormatException {
-            return;
-          }
-          _done = true;
-          controller.pauseCamera();
-          if (context.mounted) Navigator.of(context).pop(code);
-        });
-      },
-    ),
-  );
+/// The invite link a scanned code holds, or a [FormatException] for any
+/// other code: the suite's scan page then keeps scanning and says so. Which
+/// app the invite is for is checked by the join form, as for a pasted link.
+String? readChallengeInviteCode(ZtScannedCode code) {
+  SpaceInviteLink.parse(code.text);
+  return code.text;
 }
