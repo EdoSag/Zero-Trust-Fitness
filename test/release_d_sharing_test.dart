@@ -64,6 +64,8 @@ void main() {
     testWidgets('shares the picked metrics once a press, refuses none',
         (tester) async {
       await usePhoneScreen(tester);
+      // Tall enough that the list builds every chip and the button at once.
+      tester.view.physicalSize = const Size(1080, 4800);
       final calls = <List<String>>[];
       final done = Completer<void>();
       Object? failWith;
@@ -132,6 +134,7 @@ void main() {
           ),
         ),
       )));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       await tester.pageBack();
